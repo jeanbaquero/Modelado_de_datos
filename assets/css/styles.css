@@ -99,11 +99,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 480px) { .brand__text { display: none; } .brand__logo { border-right: 0; padding-right: 0; } }
 .nav { display: flex; gap: 2px; margin-left: auto; }
 .nav a { padding: 7px 11px; border-radius: 9px; color: var(--text-2); font-weight: 600; font-size: .88rem; white-space: nowrap; text-decoration: none; transition: background .15s, color .15s; }
-.nav a:hover { background: var(--bg-2); color: var(--text); }
-.nav a.active { background: var(--primary-soft); color: var(--primary); }
+.nav a:hover { background: rgba(0, 71, 255, .1); color: #0047ff; }
+.nav a.active, .nav a:active { background: #0047ff; color: #fff; }
+:root[data-theme="dark"] .nav a:hover { background: rgba(77, 124, 255, .18); color: #7fa2ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav a:hover { background: rgba(77, 124, 255, .18); color: #7fa2ff; } }
 .topbar__actions { display: flex; gap: 4px; }
 .icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid transparent; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--text-2); }
-.icon-btn:hover { background: var(--bg-2); color: var(--text); }
+.icon-btn:hover { background: rgba(0, 71, 255, .1); color: #0047ff; }
+.icon-btn:active, .icon-btn[aria-expanded="true"] { background: #0047ff; color: #fff; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .i-moon { display: none; }
 :root[data-theme="dark"] .i-sun { display: none; }
@@ -111,7 +114,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .menu-btn { display: none; }
 @media (max-width: 1080px) {
   .menu-btn { display: grid; }
-  .nav { position: fixed; inset: 61px 0 auto 0; flex-direction: column; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px 16px; box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s; }
+  .nav { position: absolute; inset: 100% 0 auto 0; flex-direction: column; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px 16px; box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s; }
   .nav.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav a { padding: 11px 12px; font-size: 1rem; }
   .topbar__actions { margin-left: auto; }
