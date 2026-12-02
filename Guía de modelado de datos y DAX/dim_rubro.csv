@@ -1,0 +1,5 @@
+cod_rubro,rubro,tipo_rubro
+R01,Impuestos propios,Ingreso
+R02,Transferencias recibidas,Ingreso
+R03,Funcionamiento,Gasto
+R04,Inversión,Gasto

@@ -1,0 +1,82 @@
+# VALORES DE CONTROL (calculados con pandas, NO con Power BI)
+Filas: calendario=1096, departamentos=3, rubros=4, finanzas=432, laboral=108, ipc=36
+Suma total valor_millones_cop (todas las filas) = 1,921,568
+
+## Ingresos, gastos y balance por año (millones COP, todos los departamentos)
+2023: Ingreso=306,554  Gasto=273,753  Balance=32,801
+2024: Ingreso=334,755  Gasto=298,860  Balance=35,895
+2025: Ingreso=362,958  Gasto=344,688  Balance=18,270
+
+## Ingresos 2025 por departamento
+Antioquia: 106,752
+Bogotá D.C.: 170,804
+Valle del Cauca: 85,402
+
+## Ingresos por rubro 2025
+Impuestos propios: 211,671
+Transferencias recibidas: 151,287
+
+## Peso del gasto de inversión en el gasto total, 2025
+Inversión=193,401 / Gasto=344,688 = 0.561090
+
+## Balance mensual 2025 (Ingreso - Gasto), todos los departamentos
+2025-01: 5,726
+2025-02: 5,764
+2025-03: 1,248
+2025-04: 6,219
+2025-05: 6,260
+2025-06: 1,273
+2025-07: 1,282
+2025-08: 1,290
+2025-09: 1,298
+2025-10: 1,307
+2025-11: -6,678
+2025-12: -6,719
+Meses 2025 con balance > 0: 10
+Meses 2025 con balance < 0: 2
+
+## Ingresos totales mensuales (millones COP)
+2025-01: 28,370
+2025-02: 28,560
+2025-03: 28,750
+2025-04: 33,902
+2024-03: 26,466
+2024-04: 31,225
+Ingresos YTD a 2025-03: 85,680
+Ingresos YTD a 2025-12: 362,958
+
+## Variaciones de ingresos, marzo 2025
+Mes anterior (feb 2025): 28,560  -> Var. absoluta MoM = 190  Var. % MoM = 0.006653
+Mismo mes año anterior (mar 2024): 26,466  -> Var. absoluta YoY = 2,284  Var. % YoY = 0.086299
+
+## Contraste DATEADD vs PARALLELPERIOD (ingresos, selección = enero-febrero 2025)
+Selección ene-feb 2025: 56,930
+DATEADD(-1, QUARTER)        -> oct-nov 2024: 55,786
+PARALLELPERIOD(-1, QUARTER) -> oct-dic 2024: 83,966
+
+## Tasa de desempleo = desocupados / PEA (razón de sumas)
+2023 nacional (3 deptos): 0.102209
+2024 nacional (3 deptos): 0.092609
+2025 nacional (3 deptos): 0.083010
+2025 Antioquia: 0.077373
+2025 Bogotá D.C.: 0.082373
+2025 Valle del Cauca: 0.092373
+Promedio simple de tasas mensuales 2025 (NO es la tasa del año, ejemplo de error):
+  promedio de 36 tasas departamento-mes de 2025 (36 filas) = 0.084067
+Dic 2025 desocupados (suma 3 deptos) = 847,333; PEA = 10,914,000; tasa = 0.077637
+Departamentos con datos en 2025 (DISTINCTCOUNT) = 3
+
+## IPC (índice ficticio, base 2023-01 = 100)
+2023-01: 100.0000
+2023-12: 108.1880
+2024-12: 114.9729
+2025-03: 116.4740
+2024-03: 110.6952
+2025-12: 119.2993
+Inflación anual dic 2024 / dic 2023 - 1 = 0.062714
+Inflación anual dic 2025 / dic 2024 - 1 = 0.037630
+Inflación anual mar 2025 / mar 2024 - 1 = 0.052205
+Inflación mensual mar 2025 / feb 2025 - 1 = 0.004000
+Inflación anual en cualquier mes de 2023: VACÍA (BLANK) porque no existe IPC de 2022 en el modelo.
+Trampa BLANK-1: si el IPC del año anterior es BLANK y se calcula IPC/IPC_anterior-1 con '/', el resultado es error/infinito; con DIVIDE es BLANK.
+Ingresos reales 2025 (ingreso nominal anual / (IPC dic 2025 / 100)): 304,241.52
