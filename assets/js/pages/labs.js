@@ -4,6 +4,34 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   const { esc, $, $$, icon, fileHref, makeChart } = FCE.ui;
   const EN = () => FCE.engine;
   const STEPS = ['Normalizar el archivo crudo', 'Cargar tablas en Power BI', 'Crear relaciones 1:*', 'Marcar tabla de fechas', 'Ejecutar 10 medidas DAX', 'Validar con pandas y SQLite'];
+  const MAX_FILES = 5, MAX_MB = 10;
+  const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+  // Almacén de documentos de las sugerencias (IndexedDB, solo en este navegador).
+  const docStore = (() => {
+    let dbp = null;
+    const db = () => dbp || (dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('IndexedDB no disponible')); return; }
+      const r = indexedDB.open('fce-sugerencias', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('docs', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => { dbp = null; rej(r.error); };
+    }));
+    const tx = (mode, fn) => db().then(d => new Promise((res, rej) => {
+      const t = d.transaction('docs', mode); const out = fn(t.objectStore('docs'));
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+      t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    }));
+    return {
+      put: (sid, files) => {
+        const recs = files.map((f, i) => ({ id: sid + '-' + i, name: f.name, type: f.type, size: f.size, blob: f }));
+        return tx('readwrite', s => { recs.forEach(r => s.put(r)); }).then(() => recs.map(r => ({ id: r.id, name: r.name, size: r.size })));
+      },
+      get: (id) => tx('readonly', s => s.get(id)),
+      del: (id) => tx('readwrite', s => { s.delete(id); })
+    };
+  })();
+
   const labTitle = (t) => t.replace(/^Laboratorio \d+:\s*/i, '').replace(/^Librería DAX FCE con datos reales\.\s*/i, '');
 
   FCE.pages.laboratorios = {
@@ -96,13 +124,21 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
         <div class="grid g-2">
           <div class="card">
             <h3>Sugiere una fuente de datos abiertos</h3>
-            <p class="small muted">Las sugerencias se guardan solo en este navegador. Puedes exportarlas a CSV o enviarlas por correo a la unidad.</p>
+            <p class="small muted">Las sugerencias y sus documentos se guardan solo en este navegador. Puedes exportarlas a CSV o enviarlas por correo a la unidad (los documentos se descargan para adjuntarlos al correo).</p>
             <form id="sugF" class="stack" autocomplete="off">
               <div class="grid g-2"><div class="field"><label for="sN">Nombre</label><input class="input" id="sN" required maxlength="80"></div>
               <div class="field"><label for="sR">Rol</label><select class="input" id="sR"><option>Estudiante</option><option>Profesor</option><option>Monitor</option></select></div></div>
               <div class="field"><label for="sF">Fuente o dataset sugerido</label><input class="input" id="sF" required maxlength="140" placeholder="Ej.: Encuesta de Micronegocios (DANE)"></div>
               <div class="field"><label for="sL">Enlace (opcional)</label><input class="input" id="sL" type="url" placeholder="https://"></div>
               <div class="field"><label for="sC">¿Para qué curso o tema sería útil?</label><textarea class="input" id="sC" maxlength="400"></textarea></div>
+              <div class="field"><span class="lbl">Documentos de apoyo (opcional)</span>
+                <label class="drop" id="sDrop" for="sD">
+                  <input id="sD" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.json,.zip,.png,.jpg,.jpeg">
+                  <span class="drop__ico">${icon('download').replace('<svg', '<svg style="transform:rotate(180deg)"')}</span>
+                  <span><b>Arrastra archivos aquí</b> o haz clic para elegirlos<br><small>PDF, Word, Excel, CSV, PowerPoint, imágenes o ZIP · hasta ${MAX_FILES} archivos de ${MAX_MB} MB</small></span>
+                </label>
+                <div class="drop__list" id="sDList"></div>
+              </div>
               <button class="btn btn--primary" type="submit">Guardar sugerencia</button>
             </form>
           </div>
@@ -123,21 +159,65 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const KEY = 'fce-sugerencias';
       const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
       const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} };
+
+      // Documentos adjuntos (opcionales): se guardan en IndexedDB de este navegador.
+      let picked = [];
+      const paintPicked = () => {
+        $('#sDList').innerHTML = picked.map((f, i) => `<span class="file-chip">${esc(f.name)} <small>${fmtSize(f.size)}</small><button type="button" data-rm="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span>`).join('');
+      };
+      const addFiles = (files) => {
+        let skipped = 0;
+        [...files].forEach(f => {
+          if (picked.length >= MAX_FILES || f.size > MAX_MB * 1048576) { skipped++; return; }
+          if (!picked.some(p => p.name === f.name && p.size === f.size)) picked.push(f);
+        });
+        if (skipped) FCE.ui.toast(skipped + ' archivo(s) omitido(s): máximo ' + MAX_FILES + ' archivos de ' + MAX_MB + ' MB');
+        paintPicked();
+      };
+      const drop = $('#sDrop'), fileIn = $('#sD');
+      fileIn.addEventListener('change', () => { addFiles(fileIn.files); fileIn.value = ''; });
+      ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+      drop.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+      $('#sDList').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; picked.splice(+b.dataset.rm, 1); paintPicked(); });
+
       const paint = () => {
         const l = load();
         $('#sList').innerHTML = l.length ? l.slice().reverse().map((s, i) => `<div class="card" style="box-shadow:none;padding:14px"><div class="row between"><b>${esc(s.f)}</b><button class="btn btn--outline btn--sm" data-del="${l.length - 1 - i}">Quitar</button></div>
-          <div class="small muted">${esc(s.n)} · ${esc(s.r)} · ${esc(s.d)}</div>${s.c ? '<p class="small" style="margin:6px 0 0">' + esc(s.c) + '</p>' : ''}${s.l ? '<a class="small" href="' + esc(s.l) + '" target="_blank" rel="noopener">' + esc(s.l) + '</a>' : ''}</div>`).join('') : '<div class="empty">Aún no hay sugerencias.</div>';
-        const body = l.map(s => '- ' + s.f + (s.l ? ' (' + s.l + ')' : '') + ' — ' + s.n + ', ' + s.r + (s.c ? ': ' + s.c : '')).join('\n');
+          <div class="small muted">${esc(s.n)} · ${esc(s.r)} · ${esc(s.d)}</div>${s.c ? '<p class="small" style="margin:6px 0 0">' + esc(s.c) + '</p>' : ''}${s.l ? '<a class="small" href="' + esc(s.l) + '" target="_blank" rel="noopener">' + esc(s.l) + '</a>' : ''}
+          ${(s.docs || []).length ? '<div class="drop__list" style="margin-top:8px">' + s.docs.map(d => `<button type="button" class="file-chip file-chip--dl" data-doc="${esc(d.id)}" title="Descargar">${icon('download').replace('<svg', '<svg width="13" height="13" style="fill:none;stroke:currentColor;stroke-width:2"')} ${esc(d.name)} <small>${fmtSize(d.size)}</small></button>`).join('') + '</div>' : ''}</div>`).join('') : '<div class="empty">Aún no hay sugerencias.</div>';
+        const body = l.map(s => '- ' + s.f + (s.l ? ' (' + s.l + ')' : '') + ' — ' + s.n + ', ' + s.r + (s.c ? ': ' + s.c : '') + ((s.docs || []).length ? '\n  Documentos (adjuntos): ' + s.docs.map(d => d.name).join(', ') : '')).join('\n');
         $('#sMail').href = 'mailto:' + FCE.content.proyecto.contacto.correo + '?subject=' + encodeURIComponent('Sugerencias de fuentes – Banco de datos abiertos FCE') + '&body=' + encodeURIComponent(body || 'Sugerencia:');
       };
-      $('#sugF').addEventListener('submit', (e) => {
+      $('#sugF').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const form = e.target, btn = form.querySelector('[type=submit]');
+        btn.disabled = true;
+        const sid = Date.now().toString(36);
+        let docs = [];
+        if (picked.length) {
+          try { docs = await docStore.put(sid, picked); }
+          catch (err) { FCE.ui.toast('No se pudieron guardar los documentos en este navegador'); btn.disabled = false; return; }
+        }
         const l = load();
-        l.push({ n: $('#sN').value.trim(), r: $('#sR').value, f: $('#sF').value.trim(), l: $('#sL').value.trim(), c: $('#sC').value.trim(), d: new Date().toISOString().slice(0, 10) });
-        save(l); e.target.reset(); paint(); FCE.ui.toast('Sugerencia guardada en este navegador');
+        l.push({ id: sid, n: $('#sN').value.trim(), r: $('#sR').value, f: $('#sF').value.trim(), l: $('#sL').value.trim(), c: $('#sC').value.trim(), d: new Date().toISOString().slice(0, 10), docs });
+        save(l); form.reset(); picked = []; paintPicked(); paint(); btn.disabled = false;
+        FCE.ui.toast(docs.length ? 'Sugerencia y ' + docs.length + ' documento(s) guardados en este navegador' : 'Sugerencia guardada en este navegador');
       });
-      $('#sList').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (!b) return; const l = load(); l.splice(+b.dataset.del, 1); save(l); paint(); });
-      $('#sExp').addEventListener('click', () => { const l = load(); FCE.ui.downloadCSV('sugerencias_fuentes.csv', ['Fecha', 'Nombre', 'Rol', 'Fuente', 'Enlace', 'Curso o tema'], l.map(s => [s.d, s.n, s.r, s.f, s.l, s.c])); });
+      $('#sList').addEventListener('click', async (e) => {
+        const dl = e.target.closest('[data-doc]');
+        if (dl) {
+          const rec = await docStore.get(dl.dataset.doc).catch(() => null);
+          if (!rec) { FCE.ui.toast('El documento ya no está disponible en este navegador'); return; }
+          const a = document.createElement('a'); a.href = URL.createObjectURL(rec.blob); a.download = rec.name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          return;
+        }
+        const b = e.target.closest('[data-del]'); if (!b) return;
+        const l = load(); const [gone] = l.splice(+b.dataset.del, 1); save(l); paint();
+        if (gone && gone.docs) gone.docs.forEach(d => docStore.del(d.id).catch(() => {}));
+      });
+      $('#sExp').addEventListener('click', () => { const l = load(); FCE.ui.downloadCSV('sugerencias_fuentes.csv', ['Fecha', 'Nombre', 'Rol', 'Fuente', 'Enlace', 'Curso o tema', 'Documentos'], l.map(s => [s.d, s.n, s.r, s.f, s.l, s.c, (s.docs || []).map(d => d.name).join('; ')])); });
       paint();
     }
   };

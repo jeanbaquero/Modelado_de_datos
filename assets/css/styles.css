@@ -410,6 +410,22 @@ table.t { width: 100%; border-collapse: collapse; font-size: .87rem; }
 .sim__result { font-size: 2.3rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; overflow-wrap: anywhere; }
 .sim__blank { color: var(--text-3); font-style: italic; }
 .fields { display: grid; gap: 8px; }
+.field label.drop { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-2); cursor: pointer; text-transform: none; letter-spacing: 0; font-size: .88rem; font-weight: 400; color: var(--text-2); transition: border-color .15s, background .15s; }
+.field label.drop:hover, .field label.drop.over { border-color: #0047ff; background: rgba(0, 71, 255, .06); }
+.drop input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop:focus-within { outline: 3px solid rgba(0, 71, 255, .35); outline-offset: 2px; }
+.drop b { color: var(--text); }
+.drop small { color: var(--text-3); font-size: .76rem; }
+.drop__ico { width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; background: rgba(0, 71, 255, .1); color: #0047ff; }
+.drop__ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.drop__list { display: flex; flex-wrap: wrap; gap: 6px; }
+.drop__list:empty { display: none; }
+.file-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--text); font-size: .8rem; border: 1px solid var(--border); overflow-wrap: anywhere; }
+.file-chip small { color: var(--text-3); white-space: nowrap; }
+.file-chip button { border: 0; background: none; cursor: pointer; color: var(--text-3); font-size: 1rem; line-height: 1; padding: 0 4px; border-radius: 50%; }
+.file-chip button:hover { color: var(--bad); }
+.file-chip--dl { cursor: pointer; padding: 4px 10px; font: inherit; font-size: .8rem; }
+.file-chip--dl:hover { border-color: #0047ff; color: #0047ff; }
 .fld { border: 1px solid var(--border); border-radius: 11px; background: var(--surface); overflow: hidden; }
 .fld summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: .9rem; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .fld summary::-webkit-details-marker { display: none; }
