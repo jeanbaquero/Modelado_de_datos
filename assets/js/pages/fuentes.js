@@ -40,7 +40,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       <div class="wrap section--tight">
         <div class="row between"><h2 style="margin:0">Tabla comparativa de calidad y vigencia</h2><span class="muted small">Haz clic en un criterio para ordenar</span></div>
         <div class="table-wrap" style="margin-top:14px"><table class="t" id="heat"></table></div>
-        <p class="small muted" style="margin-top:8px">“No evaluable”: datos.gov.co y TerriData son plataformas agregadoras; la exactitud depende de cada entidad de origen. Los valores intermedios (3–4) se muestran como 3,5.</p>
+        <p class="small muted" style="margin-top:8px">datos.gov.co y TerriData son plataformas agregadoras: su exactitud depende de cada entidad de origen, por lo que se califica con un valor intermedio de 3,5. Los valores intermedios (3–4) se muestran como 3,5.</p>
       </div>
       <div class="wrap section--tight"><h2>Fichas de las fuentes</h2><div class="grid g-3" id="fCards"></div></div>`;
 
