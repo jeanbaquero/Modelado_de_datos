@@ -13,7 +13,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     const f = srcOf(c.id);
     return '<span class="src-logo ' + (cls || '') + '">' + (f ? '<img src="assets/img/logos/' + f.id + '.png" alt="Logo de ' + esc(f.nombre) + '" loading="lazy">' : '<span class="src-logo__fb">' + icon('flag') + '</span>') + '</span>';
   }
-  const TABS = [['dashboard', 'Dashboard'], ['ficha', 'Ficha técnica'], ['modelo', 'Modelo estrella'], ['calidad', 'Calidad y hallazgos'], ['tabla', 'Inspector de tabla'], ['medidas', 'Medidas DAX'], ['descargas', 'Descargas']];
+  const TABS = [['ficha', 'Ficha técnica'], ['modelo', 'Modelo estrella'], ['tabla', 'Inspector de tabla'], ['medidas', 'Medidas DAX'], ['dashboard', 'Dashboard'], ['descargas', 'Descargas']];
 
   // ---------------- Catálogo ----------------
   function renderList(app) {
@@ -24,7 +24,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     <div class="wrap page-head">
       <div class="eyebrow">Banco de datasets · Librerías DAX FCE</div>
       <h1>Entidades y datos</h1>
-      <p class="lead">${cat.length} datasets reales descargados de fuentes oficiales, normalizados en esquema estrella y documentados con su ficha verificada, controles de calidad, modelo y librería DAX. Selecciona uno para abrir su dashboard interactivo.</p>
+      <p class="lead">${cat.length} datasets reales descargados de fuentes oficiales, normalizados en esquema estrella y documentados con su ficha técnica, modelo estrella y librería DAX. Selecciona uno para explorar su ficha, su modelo, sus medidas y su dashboard interactivo.</p>
     </div>
     <div class="wrap section--tight">
       <div class="toolbar">
@@ -70,7 +70,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     if (!meta) { app.innerHTML = '<div class="wrap section empty">Dataset no encontrado. <a href="#/banco">Volver</a></div>'; return; }
     const ds = await EN().loadDataset(id);
     FCE.pages.banco.title = meta.short;
-    tab = TABS.some(t => t[0] === tab) ? tab : 'dashboard';
+    tab = TABS.some(t => t[0] === tab) ? tab : TABS[0][0];
     const doc = ds.doc;
     app.innerHTML = `
     <div class="dhead"><div class="wrap">
@@ -84,7 +84,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       <div id="tabBody"></div>
     </div>`;
     const body = $('#tabBody');
-    ({ dashboard, ficha, modelo, calidad, tabla, medidas, descargas })[tab](body, ds, meta);
+    ({ dashboard, ficha, modelo, tabla, medidas, descargas })[tab](body, ds, meta);
     FCE.ui.reveal(body);
   }
 
@@ -348,28 +348,6 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       ${dic.length ? `<h3 style="margin-top:26px">Diccionario de datos</h3><div id="dicT"></div>` : ''}`;
     bindStar(body);
     if (dic.length) dataTable($('#dicT', body), ['Tabla', 'Columna', 'Tipo', 'Descripción'], dic, { pageSize: 30, mono: [0, 1] });
-  }
-
-  // ---------- Calidad ----------
-  function calidad(body, ds) {
-    const c = ds.doc.calidad || {}, d = ds.doc;
-    const ok = (c.controles || []).filter(x => /cumple/i.test(x[2])).length;
-    body.innerHTML = `
-      <div class="grid g-4">
-        <div class="kpi" style="--kc:#1fa37a"><div class="kpi__label">Controles superados</div><div class="kpi__value">${ok} / ${(c.controles || []).length}</div><div class="kpi__sub">sobre el archivo descargado</div></div>
-        <div class="kpi" style="--kc:#f2a93b"><div class="kpi__label">Limitaciones documentadas</div><div class="kpi__value">${(c.limitaciones || []).length}</div><div class="kpi__sub">de vigencia e interpretación</div></div>
-        <div class="kpi" style="--kc:#e05a47"><div class="kpi__label">Hallazgos con datos reales</div><div class="kpi__value">${d.hallazgos.length}</div><div class="kpi__sub">al ejecutar las medidas</div></div>
-        <div class="kpi" style="--kc:#2f6fd6"><div class="kpi__label">Datasets relacionados</div><div class="kpi__value">${Math.max(0, d.banco.length - 1)}</div><div class="kpi__sub">banco ampliado de la fuente</div></div>
-      </div>
-      ${(c.intro || []).map(p => '<p class="muted" style="margin-top:18px">' + esc(p) + '</p>').join('')}
-      <div class="table-wrap" style="margin-top:14px"><table class="t"><thead><tr><th>Control</th><th>Criterio y evidencia</th><th>Resultado</th></tr></thead><tbody>
-      ${(c.controles || []).map(r => '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td><span class="badge ' + (/cumple/i.test(r[2]) ? 'badge--ok' : 'badge--warn') + '">' + esc(r[2]) + '</span></td></tr>').join('')}</tbody></table></div>
-      <div class="grid g-2" style="margin-top:24px">
-        <div><h3>Limitaciones de vigencia e interpretación</h3><ul class="ticks warn">${(c.limitaciones || []).map(x => '<li><span>' + (x.t ? '<b>' + esc(x.t) + '.</b> ' : '') + esc(x.d) + '</span></li>').join('')}</ul></div>
-        <div><h3>Hallazgos de la prueba con datos reales</h3>${d.hallazgos.length ? '<ul class="ticks warn">' + d.hallazgos.map(x => '<li><span>' + (x.t ? '<b>' + esc(x.t) + '.</b> ' : '') + esc(x.d) + '</span></li>').join('') + '</ul>' : '<p class="muted">La librería de referencia no reporta hallazgos adicionales.</p>'}</div>
-      </div>
-      ${d.banco.length ? `<h3 style="margin-top:24px">Banco de datasets ampliado de la fuente</h3><div class="table-wrap"><table class="t"><thead><tr><th>#</th><th>Dataset</th><th>Identificador</th><th>Categoría</th><th>Variables</th><th>Frecuencia</th><th>Uso académico</th></tr></thead><tbody>
-        ${d.banco.map(r => '<tr>' + r.map((x, i) => '<td' + (i === 2 ? ' class="mono"' : '') + '>' + esc(x) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>` : ''}`;
   }
 
   // ---------- Inspector ----------
