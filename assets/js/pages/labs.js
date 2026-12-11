@@ -100,25 +100,17 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     title: 'Microtaller',
     render(app) {
       const T = FCE.content.taller;
-      const total = T.agenda.reduce((a, x) => a + x.min, 0);
       app.innerHTML = `
       <div class="wrap page-head">
         <div class="eyebrow">Microtaller y comunidad</div>
         <h1>${esc(T.titulo)}</h1>
-        <div class="row"><span class="badge badge--warn"><span class="dot"></span>${esc(T.estado)}</span><span class="badge">Duración propuesta: ${total} min</span><span class="badge">Público: monitores, profesores y estudiantes</span></div>
-      </div>
-      <div class="wrap section--tight">
-        <div class="grid g-wide">
-          <div class="agenda">${T.agenda.map((a, i) => `<div class="card reveal"><div class="n">${i + 1}</div><div style="flex:1"><div class="row between"><h3 style="margin:0">${esc(a.t)}</h3><span class="badge">${a.min} min</span></div><p class="muted" style="margin:6px 0 0">${esc(a.d)}</p></div></div>`).join('')}</div>
-          <div class="chart-card"><div class="chart-card__head"><h3>Distribución del tiempo</h3></div><div class="chart" id="agChart"></div></div>
-        </div>
+        <div class="row"><span class="badge badge--warn"><span class="dot"></span>${esc(T.estado)}</span><span class="badge">Público: monitores, profesores y estudiantes</span></div>
       </div>
       <div class="wrap section--tight">
         <div class="grid g-2">
           <div class="card"><h3>Dificultades identificadas</h3><ul class="ticks warn">${T.dificultades.map(x => '<li><span>' + esc(x) + '</span></li>').join('')}</ul></div>
           <div class="card"><h3>Recomendaciones</h3><ul class="ticks">${T.recomendaciones.map(x => '<li><span>' + esc(x) + '</span></li>').join('')}</ul></div>
         </div>
-        <div class="card" style="margin-top:18px"><h3>Conclusión</h3><p class="quote" style="margin:0">${esc(T.conclusion)}</p></div>
       </div>
       <div class="wrap section--tight">
         <div class="grid g-2">
@@ -149,12 +141,6 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
         </div>
       </div>`;
 
-      makeChart($('#agChart'), {
-        tooltip: { trigger: 'item', formatter: (p) => esc(p.name) + ': <b>' + p.value + ' min</b> (' + p.percent + ' %)' },
-        legend: { bottom: 0 },
-        series: [{ type: 'pie', radius: ['45%', '72%'], center: ['50%', '45%'], itemStyle: { borderRadius: 6, borderColor: FCE.ui.isDark() ? '#121c2e' : '#fff', borderWidth: 2 },
-          label: { formatter: '{c} min', color: FCE.ui.isDark() ? '#a9b7cc' : '#4a5970' }, data: T.agenda.map(a => ({ name: a.t, value: a.min })) }]
-      });
 
       const KEY = 'fce-sugerencias';
       const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
