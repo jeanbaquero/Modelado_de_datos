@@ -27,7 +27,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const st = { filter: 'all', sel: ['dane', 'banrep', 'bm'], sort: null };
       app.innerHTML = `
       <div class="wrap page-head">
-        <div class="eyebrow">Entregable 1 · Mapeo de fuentes</div>
+        <div class="eyebrow">Mapeo de fuentes</div>
         <h1>Fuentes de datos abiertos evaluadas</h1>
         <p class="lead">${C.fuentes.length} fuentes (7 colombianas y 4 internacionales) con ficha técnica de 16 criterios y una escala propia de calidad y vigencia de 1 (muy bajo) a 5 (muy alto) en ocho dimensiones. La escala es una <b>propuesta metodológica</b>, no una certificación oficial.</p>
       </div>
