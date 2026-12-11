@@ -30,7 +30,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   // ===================== Librerías reales =====================
   async function renderReal(app, dsId, mid) {
     const cat = FCE_DATA.catalog.catalog;
-    dsId = cat.some(c => c.id === dsId) ? dsId : 'mincit';
+    dsId = cat.some(c => c.id === dsId) ? dsId : 'dane-pib';
     if (!$('#labSide')) {
       shell(app, 'real');
       $('#labBody').innerHTML = `<div class="lab">
