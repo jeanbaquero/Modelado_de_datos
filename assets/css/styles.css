@@ -644,3 +644,13 @@ body.pv-open { overflow: hidden; }
   .pv-bi__main { grid-template-columns: 44px 1fr; } .pv-bi__data { display: none; }
   .pv-doc { padding: 12px; }
 }
+
+/* ---------- Selecciones en azul eléctrico (Fuentes, Banco de datos, DAX Lab y Guía) ---------- */
+:root { --sel: #0047ff; }
+.tab.on { color: var(--sel); border-color: var(--sel); }
+:root[data-theme="dark"] .tab.on { color: #5c8bff; border-color: #5c8bff; }
+.seg button.on, .chip.on, .month-grid button.on,
+:root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .month-grid button.on { background: var(--sel); border-color: var(--sel); color: #fff; box-shadow: 0 2px 8px rgba(0, 71, 255, .3); }
+.mitem.on { background: var(--sel); box-shadow: none; color: #fff; }
+.mitem.on small, .mitem.on span { color: #fff; }
+.mitem.on small { opacity: .85; }
