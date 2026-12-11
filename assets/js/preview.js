@@ -41,7 +41,7 @@ window.FCE = window.FCE || {};
         <header class="pv__head">
           <span class="pv__badge pv__badge--${k.cls}">${k.ico}</span>
           <div class="pv__title"><b title="${esc(name)}">${esc(name)}</b><small id="pvSub">Vista previa · ${k.label}</small></div>
-          <a class="btn btn--primary btn--sm" href="${href(path)}" download>${FCE.ui.icon('download')}Descargar</a>
+          <a class="btn btn--primary btn--sm" href="${href(path) + ver()}" download>${FCE.ui.icon('download')}Descargar</a>
           <button class="pv__x" type="button" data-close aria-label="Cerrar vista previa">×</button>
         </header>
         <div class="pv__body" id="pvBody"><div class="pv__loading"><span class="spin"></span>Cargando vista previa…</div></div>
@@ -131,7 +131,9 @@ window.FCE = window.FCE || {};
     const tIco = (n) => n === 'Medidas' ? '<svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 6h6M5 10h6"/></svg>' : '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 7h12M6 7v6"/></svg>';
     function canvas() {
       const p = pages[cur];
-      const vis = (p.visuals || []).map((v) => `<div class="pv-bi__vis" style="left:${v.x / p.w * 100}%;top:${v.y / p.h * 100}%;width:${v.w / p.w * 100}%;height:${v.h / p.h * 100}%"><span>${esc(VIS[v.type] || v.type || 'Objeto visual')}</span></div>`).join('');
+      if (p.img) return `<div class="pv-bi__stage"><div class="pv-bi__page pv-bi__page--img" style="aspect-ratio:${p.w}/${p.h}"><img src="${BASE + p.img}?v=${p.v || ''}" alt="Lienzo del informe: ${esc(p.name)}"></div></div>
+        <div class="pv-bi__pages">${pages.map((pg, i) => `<button type="button" class="${i === cur ? 'on' : ''}" data-p="${i}">${esc(pg.name)}</button>`).join('')}<span class="pv-bi__plus">+</span></div>`;
+      const vis =(p.visuals || []).map((v) => `<div class="pv-bi__vis" style="left:${v.x / p.w * 100}%;top:${v.y / p.h * 100}%;width:${v.w / p.w * 100}%;height:${v.h / p.h * 100}%"><span>${esc(VIS[v.type] || v.type || 'Objeto visual')}</span></div>`).join('');
       return `<div class="pv-bi__stage"><div class="pv-bi__page" style="aspect-ratio:${p.w}/${p.h}">${vis || `<div class="pv-bi__blank"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="3"/><path d="M14 32V24M22 32V18M30 32v-6M38 32V21"/></svg><b>Lienzo en blanco</b><span>El informe trae el modelo de datos listo; los objetos visuales se construyen durante el laboratorio.</span></div>`}</div></div>
         <div class="pv-bi__pages">${pages.map((pg, i) => `<button type="button" class="${i === cur ? 'on' : ''}" data-p="${i}">${esc(pg.name)}</button>`).join('')}<span class="pv-bi__plus">+</span></div>`;
     }
@@ -179,7 +181,7 @@ window.FCE = window.FCE || {};
       </button>
       <div class="file-card__act">
         <button type="button" class="btn btn--soft btn--sm" data-preview="${esc(f.path)}">${eye}Vista previa</button>
-        <a class="btn btn--outline btn--sm" href="${href(f.path)}" download>${FCE.ui.icon('download')}Descargar</a>
+        <a class="btn btn--outline btn--sm" href="${href(f.path) + ver()}" download>${FCE.ui.icon('download')}Descargar</a>
       </div></div>`;
   }
   const eye = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';

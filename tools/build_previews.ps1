@@ -188,6 +188,11 @@ try {
           $dl = $z.GetEntry('DiagramLayout')
           if ($dl) { (Read-Entry $dl | ConvertFrom-Json).diagrams[0].nodes | ForEach-Object { $tables += , @{ name = $_.nodeIndex; x = $_.location.x; y = $_.location.y; w = $_.size.width; h = $_.size.height } } }
           $z.Dispose()
+          # Captura real del lienzo generada con tools\capture_pbix.ps1 (data\previews\<id>-p<n>.jpg)
+          for ($n = 0; $n -lt $pagesOut.Count; $n++) {
+            $cap = Join-Path $out "$id-p$($n + 1).jpg"
+            if (Test-Path $cap) { $pagesOut[$n].img = "$id-p$($n + 1).jpg"; $pagesOut[$n].v = (Get-Item $cap).LastWriteTime.ToString('yyyyMMddHHmm') }
+          }
           Save-Js $id @{ pages = $pagesOut; tables = $tables }
           $index[$p] = @{ id = $id; type = 'pbix'; pages = $pagesOut.Count }
         }

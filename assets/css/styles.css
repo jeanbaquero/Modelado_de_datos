@@ -688,3 +688,6 @@ body.pv-open { overflow: hidden; }
 .home .hdash__dots button.on { transform: scale(1.15); }
 .home .hdash__dots button.on i, .home .hdash__dots button.on:hover i { background: var(--sel-y); }
 .home .btn:focus-visible, .home .card--hover:focus-visible, .home .step:focus-visible { outline: 2px solid var(--sel-y); outline-offset: 3px; }
+/* Power BI: captura real del lienzo */
+.pv-bi__page--img { background: #fff; overflow: hidden; }
+.pv-bi__page--img img { display: block; width: 100%; height: 100%; object-fit: contain; }
