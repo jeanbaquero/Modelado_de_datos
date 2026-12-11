@@ -582,7 +582,7 @@ body.pv-open { overflow: hidden; }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); border-top-color: #0047ff; animation: pvspin .8s linear infinite; }
 @keyframes pvspin { to { transform: rotate(360deg); } }
 /* Word */
-.pv-doc { flex: 1; overflow: auto; padding: 28px; background: #e9ebee; display: flex; justify-content: center; align-items: flex-start; }
+.pv-doc { flex: 1; overflow: auto; padding: 28px; background: #e9ebee; display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .pv-doc__page { width: min(720px, 100%); height: auto; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .16); }
 /* Excel */
 .pv-x { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; color: #222; font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 13px; }

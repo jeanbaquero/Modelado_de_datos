@@ -81,8 +81,10 @@ window.FCE = window.FCE || {};
 
   // ---------- Word: primera página ----------
   function doc(body, sub, it) {
-    sub.textContent = 'Vista previa · Página 1' + (it.pages ? ' de ' + it.pages : '');
-    body.innerHTML = `<div class="pv-doc"><img class="pv-doc__page" src="${BASE + it.img + ver()}" width="${it.w}" height="${it.h}" alt="Primera página del documento"></div>`;
+    const imgs = it.imgs && it.imgs.length ? it.imgs : [it.img];
+    sub.textContent = 'Vista previa · ' + (imgs.length > 1 ? 'Páginas 1 y 2' : 'Página 1') + (it.pages ? ' de ' + it.pages : '');
+    body.innerHTML = `<div class="pv-doc">${imgs.map((src, i) =>
+      `<img class="pv-doc__page" src="${BASE + src + ver()}" width="${it.w}" height="${it.h}" alt="Página ${i + 1} del documento">`).join('')}</div>`;
   }
 
   // ---------- Excel / CSV: hoja ----------

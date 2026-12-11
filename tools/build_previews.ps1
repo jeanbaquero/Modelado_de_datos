@@ -45,11 +45,12 @@ $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 $asTaskA = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' })[0]
 function Await($op, [Type]$t) { $task = $asTask.MakeGenericMethod($t).Invoke($null, @($op)); $task.Wait(); $task.Result }
 $jpgCodec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
-function Pdf-ToJpg([string]$pdfPath, [string]$jpgPath) {
+function Pdf-ToJpg([string]$pdfPath, [string]$jpgPath, [int]$pageIndex = 0) {
   $tmpDir = Split-Path $pdfPath
   $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($pdfPath)) ([Windows.Storage.StorageFile])
   $pdf = Await ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($file)) ([Windows.Data.Pdf.PdfDocument])
-  $page = $pdf.GetPage(0)
+  if ($pageIndex -ge $pdf.PageCount) { return $null }
+  $page = $pdf.GetPage($pageIndex)
   $folder = Await ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync($tmpDir)) ([Windows.Storage.StorageFolder])
   $png = Await ($folder.CreateFileAsync('page.png', [Windows.Storage.CreationCollisionOption]::ReplaceExisting)) ([Windows.Storage.StorageFile])
   $st = Await ($png.OpenAsync([Windows.Storage.FileAccessMode]::ReadWrite)) ([Windows.Storage.Streams.IRandomAccessStream])
@@ -72,7 +73,7 @@ $wordHelper = Join-Path $tmp 'word_pdf.ps1'
 param(`$src, `$pdf)
 `$before = @(Get-Process WINWORD -ErrorAction SilentlyContinue | % Id)
 `$w = New-Object -ComObject Word.Application; `$mine = @(Get-Process WINWORD | ? { `$before -notcontains `$_.Id } | % Id); `$w.Visible = `$false; `$w.DisplayAlerts = 0
-try { `$d = `$w.Documents.Open(`$src, `$false, `$true, `$false); `$d.ExportAsFixedFormat(`$pdf, 17, `$false, 0, 3, 1, 1); `$d.Close(0) }
+try { `$d = `$w.Documents.Open(`$src, `$false, `$true, `$false); `$d.ExportAsFixedFormat(`$pdf, 17, `$false, 0, 3, 1, 2); `$d.Close(0) }
 finally { `$w.Quit(0); [void][Runtime.InteropServices.Marshal]::ReleaseComObject(`$w); Start-Sleep 2; if (`$mine) { Stop-Process -Id `$mine -Force -ErrorAction SilentlyContinue } }
 "@, (New-Object Text.UTF8Encoding $true))
 try {
@@ -94,13 +95,17 @@ try {
             $z.Dispose()
           } catch {}
           $pdfPath = Join-Path $tmp 'page.pdf'
-          # Word se ejecuta en un proceso aparte con límite de tiempo (en este proceso, con WinRT cargado, la exportación se cuelga)
+          # Se exportan las dos primeras páginas. Word se ejecuta en un proceso aparte con límite de tiempo (en este proceso, con WinRT cargado, la exportación se cuelga)
           if (Test-Path $pdfPath) { Remove-Item $pdfPath -Force }
           $wp = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$wordHelper`"", "`"$full`"", "`"$pdfPath`"" -PassThru -WindowStyle Hidden
           if (-not $wp.WaitForExit(180000)) { Stop-Process -Id $wp.Id -Force; throw 'Word no respondió en 3 minutos' }
           if (-not (Test-Path $pdfPath)) { throw 'Word no generó el PDF' }
-          $wh = Pdf-ToJpg $pdfPath (Join-Path $out "$id.jpg")
-          $index[$p] = @{ id = $id; type = 'doc'; img = "$id.jpg"; w = $wh[0]; h = $wh[1]; pages = $pages }
+          $wh = Pdf-ToJpg $pdfPath (Join-Path $out "$id.jpg") 0
+          $imgs = @("$id.jpg")
+          $jpg2 = Join-Path $out "$id-2.jpg"
+          if (Test-Path $jpg2) { Remove-Item $jpg2 -Force }
+          if (Pdf-ToJpg $pdfPath $jpg2 1) { $imgs += "$id-2.jpg" }
+          $index[$p] = @{ id = $id; type = 'doc'; img = "$id.jpg"; imgs = $imgs; w = $wh[0]; h = $wh[1]; pages = $pages }
         }
         '^\.xlsx?$' {
           if (-not $excel) { $excel = New-Object -ComObject Excel.Application; $excel.Visible = $false; $excel.DisplayAlerts = $false; $excel.ScreenUpdating = $false }
