@@ -79,7 +79,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       <div class="wrap page-head">
         <div class="eyebrow">Microtaller y comunidad</div>
         <h1>${esc(T.titulo)}</h1>
-        <div class="row"><span class="badge badge--warn"><span class="dot"></span>${esc(T.estado)}</span><span class="badge">Público: monitores, profesores y estudiantes</span></div>
+        <div class="row"><span class="badge">Público: monitores, profesores y estudiantes</span></div>
       </div>
       <div class="wrap section--tight">
         <div class="card sug-cta">
