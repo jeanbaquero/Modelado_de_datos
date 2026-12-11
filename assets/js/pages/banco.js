@@ -4,6 +4,15 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   const { esc, $, $$, icon, makeChart, sparkline, dataTable, starSchema, bindStar, isDark, fileHref } = FCE.ui;
   const EN = () => FCE.engine;
   const catalog = () => FCE_DATA.catalog.catalog;
+  // Logo de la fuente oficial de cada dataset (mismos logos del Mapeo de fuentes)
+  function srcOf(id) {
+    const fs = FCE.content.fuentes.filter(f => f.libs.includes(id));
+    return fs.find(f => f.id !== 'datosgov') || fs[0] || null;
+  }
+  function dsLogo(c, cls) {
+    const f = srcOf(c.id);
+    return '<span class="src-logo ' + (cls || '') + '">' + (f ? '<img src="assets/img/logos/' + f.id + '.png" alt="Logo de ' + esc(f.nombre) + '" loading="lazy">' : '<span class="src-logo__fb">' + icon('flag') + '</span>') + '</span>';
+  }
   const TABS = [['dashboard', 'Dashboard'], ['ficha', 'Ficha técnica'], ['modelo', 'Modelo estrella'], ['calidad', 'Calidad y hallazgos'], ['tabla', 'Inspector de tabla'], ['medidas', 'Medidas DAX'], ['descargas', 'Descargas']];
 
   // ---------------- Catálogo ----------------
@@ -31,8 +40,9 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       $('#bCards').innerHTML = list.map(c => {
         const cfg = EN().CFG[c.id];
         return `<a class="card card--hover ds-card" href="#/banco/${c.id}" style="color:inherit;text-decoration:none">
-          <div class="card__top"><div class="ico" style="background:${cfg.color}1f;color:${cfg.color}">${esc(c.num)}</div>
-            <span class="badge ${c.id === 'mincit' ? 'badge--ok' : c.scope === 'Nacional' ? 'badge--primary' : 'badge--accent'}">${c.id === 'mincit' ? 'Librería de referencia' : esc(c.scope)}</span></div>
+          ${dsLogo(c, 'ds-logo')}
+          <div class="ds-tags"><span class="ds-num" style="background:${cfg.color}1f;color:${cfg.color}" title="Dataset ${esc(c.num)}">${esc(c.num)}</span>
+            <span class="badge ${c.scope === 'Nacional' ? 'badge--primary' : 'badge--accent'}">${esc(c.scope)}</span>${c.id === 'mincit' ? '<span class="badge badge--ok">Librería de referencia</span>' : ''}</div>
           <div><div class="small muted" style="font-weight:700">${esc(c.entity)}</div><h3 style="margin:2px 0 0">${esc(c.short)}</h3></div>
           <div data-spark="${c.id}" style="height:46px"></div>
           <div class="meta"><div><span>Vigencia</span><b>${c.range[0].slice(0, 4)} – ${c.range[1].slice(0, 4)}</b></div><div><span>Frecuencia</span><b>${EN().GRAIN_NAME[cfg.grain]}</b></div>
@@ -61,8 +71,8 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     app.innerHTML = `
     <div class="dhead"><div class="wrap">
       <a class="back" href="#/banco">← Todas las entidades</a>
-      <h1>${esc(meta.short)}</h1>
-      <p>${esc(doc.title)}</p>
+      <div class="dhead__src">${dsLogo(meta, 'src-logo--lg')}<div><h1>${esc(meta.short)}</h1>
+      <p>${esc(doc.title)}</p></div></div>
       <div class="row"><span class="badge">${esc(meta.entity)}</span><span class="badge">${EN().GRAIN_NAME[ds.cfg.grain]}</span><span class="badge">${meta.range[0]} → ${meta.range[1]}</span><span class="badge">${EN().NF0.format(meta.rows)} filas</span><span class="badge">${meta.nfichas} medidas DAX</span></div>
     </div></div>
     <div class="wrap" style="padding-top:18px">

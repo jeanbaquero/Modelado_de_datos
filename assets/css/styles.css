@@ -542,3 +542,9 @@ table.t { width: 100%; border-collapse: collapse; font-size: .87rem; }
 .dhead__src h1 { margin-top: 0; }
 @media (max-width: 640px) { .src-logo--lg { width: 150px; height: 84px; } .src-logo { height: 100px; } }
 .dhead__src + .row { margin-top: 16px; }
+/* Banco de datos: logo de la fuente + número y ámbito */
+.ds-logo { height: 96px; }
+.ds-card:hover .ds-logo { transform: scale(1.02); }
+.ds-logo { transition: transform .25s ease; }
+.ds-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ds-num { display: inline-grid; place-items: center; min-width: 36px; height: 28px; padding: 0 8px; border-radius: 8px; font-weight: 800; font-size: .85rem; letter-spacing: .02em; }
