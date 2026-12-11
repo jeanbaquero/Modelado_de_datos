@@ -168,6 +168,7 @@ main { min-height: 70vh; outline: none; }
 .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 :root[data-theme="dark"] .chip.on { color: #0b1220; }
 .chip .sw { width: 9px; height: 9px; border-radius: 3px; }
+.chip.on .sw { box-shadow: 0 0 0 1.5px #fff; }
 .fn { font-family: var(--mono); font-size: .72rem; padding: 2px 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 
 /* ---------- Buttons ---------- */

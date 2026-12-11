@@ -18,7 +18,22 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       : '<span class="src-logo__fb">' + icon(f.ambito === 'Nacional' ? 'flag' : 'globe') + '</span>') + '</span>';
   }
   const libName = (id) => (FCE_DATA.catalog.catalog.find(c => c.id === id) || {}).short || id;
-
+  // Color predominante de cada logo [tema claro, tema oscuro]. Las fuentes con azules parecidos
+  // (Hacienda, datos.gov.co, Banco Mundial, FMI, CEPAL, DIAN) usan tonos distintos para diferenciarse.
+  const SRC_COLOR = {
+    dane: ['#b5174a', '#e0507e'],        // magenta DANE
+    banrep: ['#2e2e2e', '#c9c9c9'],      // negro/gris carbón
+    minhacienda: ['#0a2a4a', '#5f86b3'], // azul marino oscuro
+    datosgov: ['#1a3f8f', '#7d9ff0'],    // azul rey
+    dnp: ['#4a5a6a', '#9aabbd'],         // gris pizarra
+    sfc: ['#e0b000', '#f5c400'],         // amarillo
+    dian: ['#0a9ccc', '#3cc3ef'],        // cian
+    bm: ['#5a7fc0', '#a3bdf0'],          // azul claro (pervinca)
+    fmi: ['#0a6be0', '#4d97ff'],         // azul intenso
+    cepal: ['#2a6f8f', '#62a9c8'],       // azul acero verdoso
+    ocde: ['#8a8a8a', '#b5b5b5']         // gris medio
+  };
+  const srcColor = (id) => (SRC_COLOR[id] || ['#2f6fd6', '#6ea8ff'])[isDark() ? 1 : 0];
   FCE.pages.fuentes = {
     title: 'Mapeo de fuentes',
     render(app, params) {
@@ -54,7 +69,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const visible = () => C.fuentes.filter(f => st.filter === 'all' ? true : st.filter === 'api' ? /^Sí/.test(f.api) : f.ambito === st.filter);
 
       function paintSel() {
-        $('#fSel').innerHTML = C.fuentes.map((f, i) => `<button class="chip${st.sel.includes(f.id) ? ' on' : ''}" data-id="${f.id}">${esc(f.nombre)}</button>`).join('');
+        $('#fSel').innerHTML = C.fuentes.map((f, i) => `<button class="chip${st.sel.includes(f.id) ? ' on' : ''}" data-id="${f.id}"><span class="sw" style="background:${srcColor(f.id)}"></span>${esc(f.nombre)}</button>`).join('');
       }
       function paintRadar() {
         const sel = C.fuentes.filter(f => st.sel.includes(f.id));
@@ -63,7 +78,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
           radar: { radius: '62%', center: ['50%', '48%'], indicator: C.criterios.map(c => ({ name: c, max: 5, min: 0 })), splitNumber: 5,
             axisName: { color: isDark() ? '#a9b7cc' : '#4a5970', fontSize: 11 }, splitLine: { lineStyle: { color: isDark() ? '#22314b' : '#e1e7f0' } },
             splitArea: { areaStyle: { color: ['transparent'] } }, axisLine: { lineStyle: { color: isDark() ? '#22314b' : '#e1e7f0' } } },
-          series: [{ type: 'radar', symbolSize: 5, data: sel.map(f => ({ name: f.nombre, value: f.scores.map(x => x == null ? 0 : x), areaStyle: { opacity: .15 }, lineStyle: { width: 2 } })) }]
+          series: [{ type: 'radar', symbolSize: 5, data: sel.map(f => { const col = srcColor(f.id); return { name: f.nombre, value: f.scores.map(x => x == null ? 0 : x), itemStyle: { color: col }, areaStyle: { color: col, opacity: .15 }, lineStyle: { color: col, width: 2.5 } }; }) }]
         });
       }
       function paintBubble() {
