@@ -667,3 +667,24 @@ body.pv-open { overflow: hidden; }
 .hdash__nav { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px; }
 .hdash__nav:hover { background: rgba(255, 255, 255, .25); }
 .hdash__nav:focus-visible, .hdash__dots button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+/* ---------- Inicio: zoom + amarillo al pasar el mouse; amarillo normal al seleccionar ---------- */
+.home { --hov-y: rgba(255, 210, 122, .55); --hov-y-bg: rgba(255, 210, 122, .12); --sel-y: #ffd27a; --sel-y-bg: rgba(255, 210, 122, .22); }
+.home .btn, .home .hdash__link, .home .hdash__nav, .home .hdash__dots button, .home .card--hover, .home .step, .home .video__meta a {
+  transition: transform .18s ease, background-color .18s, border-color .18s, box-shadow .18s, color .18s;
+}
+/* Hover: pequeño zoom y amarillo opaco */
+.home .btn:hover, .home .hdash__link:hover, .home .hdash__nav:hover, .home .card--hover.in:hover, .home .card--hover:not(.reveal):hover, .home .step:hover {
+  transform: scale(1.04); border-color: var(--hov-y); background-color: var(--hov-y-bg); box-shadow: 0 8px 24px -10px rgba(255, 210, 122, .45);
+}
+.home .btn--primary:hover { background-color: #d9b566; color: #1b1300; }
+.home .hdash__dots button:hover { transform: scale(1.25); }
+.home .hdash__dots button:hover i { background: var(--hov-y); }
+.home .video__meta a:hover { display: inline-block; transform: scale(1.06); color: #e6c483 !important; }
+/* Seleccionado o al hacer clic: mismo zoom con el amarillo normal */
+.home .step.on, .home .step:active, .home .btn:active, .home .hdash__link:active, .home .hdash__nav:active, .home .card--hover:active {
+  transform: scale(1.04); border-color: var(--sel-y); background-color: var(--sel-y-bg); box-shadow: 0 8px 26px -8px rgba(255, 210, 122, .6);
+}
+.home .btn--primary:active { background-color: var(--sel-y); }
+.home .hdash__dots button.on { transform: scale(1.15); }
+.home .hdash__dots button.on i, .home .hdash__dots button.on:hover i { background: var(--sel-y); }
+.home .btn:focus-visible, .home .card--hover:focus-visible, .home .step:focus-visible { outline: 2px solid var(--sel-y); outline-offset: 3px; }
