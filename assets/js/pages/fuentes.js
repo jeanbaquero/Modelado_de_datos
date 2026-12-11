@@ -10,6 +10,13 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     const hue = 10 + t * 140; const l = dark ? 30 + t * 6 : 92 - t * 22; const s = dark ? 45 : 70;
     return 'background:hsl(' + hue + ' ' + s + '% ' + l + '%);color:' + (dark ? '#e8eef8' : 'hsl(' + hue + ' 60% 22%)');
   }
+  const LOGOS = ['dane', 'banrep', 'datosgov', 'dnp', 'sfc', 'dian', 'bm', 'fmi', 'cepal', 'ocde'];
+  // Logo de la fuente en una placa blanca (los logos oficiales están pensados para fondo claro)
+  function logo(f, cls) {
+    return '<span class="src-logo' + (cls ? ' ' + cls : '') + '">' + (LOGOS.includes(f.id)
+      ? '<img src="assets/img/logos/' + f.id + '.png" alt="Logo de ' + esc(f.nombre) + '" loading="lazy">'
+      : '<span class="src-logo__fb">' + icon(f.ambito === 'Nacional' ? 'flag' : 'globe') + '</span>') + '</span>';
+  }
   const libName = (id) => (FCE_DATA.catalog.catalog.find(c => c.id === id) || {}).short || id;
 
   FCE.pages.fuentes = {
@@ -78,13 +85,14 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
         let rows = visible().slice();
         if (st.sort != null) rows.sort((a, b) => (st.sort === 8 ? avg(b.scores) - avg(a.scores) : (b.scores[st.sort] || 0) - (a.scores[st.sort] || 0)));
         $('#heat').innerHTML = '<thead><tr><th>Fuente</th><th>Ámbito</th>' + C.criterios.map((c, i) => '<th class="sortable num" data-s="' + i + '">' + esc(c) + (st.sort === i ? ' ▼' : '') + '</th>').join('') + '<th class="sortable num" data-s="8">Promedio' + (st.sort === 8 ? ' ▼' : '') + '</th></tr></thead><tbody>' +
-          rows.map(f => '<tr><td><a href="#/fuentes/' + f.id + '"><b>' + esc(f.nombre) + '</b></a></td><td><span class="badge ' + (f.ambito === 'Nacional' ? 'badge--primary' : 'badge--accent') + '">' + f.ambito + '</span></td>' +
+          rows.map(f => '<tr><td><a class="src-name" href="#/fuentes/' + f.id + '">' + logo(f, 'src-logo--xs') + '<b>' + esc(f.nombre) + '</b></a></td><td><span class="badge ' + (f.ambito === 'Nacional' ? 'badge--primary' : 'badge--accent') + '">' + f.ambito + '</span></td>' +
             f.scores.map(s => '<td class="num"><span class="score" style="' + scoreColor(s) + '">' + (s == null ? 'N/E' : String(s).replace('.', ',')) + '</span></td>').join('') +
             '<td class="num"><b>' + FCE.engine.NF2.format(avg(f.scores)) + '</b></td></tr>').join('') + '</tbody>';
       }
       function paintCards() {
-        $('#fCards').innerHTML = visible().map(f => `<a class="card card--hover ds-card" href="#/fuentes/${f.id}" style="color:inherit;text-decoration:none">
-          <div class="card__top"><div class="ico">${icon(f.ambito === 'Nacional' ? 'flag' : 'globe')}</div><span class="badge ${/^Sí/.test(f.api) ? 'badge--ok' : 'badge--warn'}">API: ${esc(f.api)}</span></div>
+        $('#fCards').innerHTML = visible().map(f => `<a class="card card--hover ds-card src-card" href="#/fuentes/${f.id}" style="color:inherit;text-decoration:none">
+          ${logo(f)}
+          <div class="src-card__badges"><span class="badge ${f.ambito === 'Nacional' ? 'badge--primary' : 'badge--accent'}">${f.ambito}</span><span class="badge ${/^Sí/.test(f.api) ? 'badge--ok' : 'badge--warn'}">API: ${esc(f.api)}</span></div>
           <h3>${esc(f.nombre)}</h3><p class="muted small" style="margin:0">${esc(f.largo)}</p>
           <div class="chips">${f.temas.slice(0, 4).map(t => '<span class="badge">' + esc(t) + '</span>').join('')}</div>
           <div class="meta"><div><span>Frecuencia</span><b>${esc(f.frecuencia)}</b></div><div><span>Librerías</span><b>${f.libs.length}</b></div></div></a>`).join('');
@@ -107,7 +115,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       app.innerHTML = `
       <div class="dhead"><div class="wrap">
         <a class="back" href="#/fuentes">← Todas las fuentes</a>
-        <h1>${esc(f.nombre)}</h1><p>${esc(f.largo)}</p>
+        <div class="dhead__src">${logo(f, 'src-logo--lg')}<div><h1>${esc(f.nombre)}</h1><p>${esc(f.largo)}</p></div></div>
         <div class="row"><span class="badge">${esc(f.ambito)}</span><span class="badge">API: ${esc(f.api)}</span><span class="badge">Relevancia FCE: ${esc(f.relevancia)}</span></div>
       </div></div>
       <div class="wrap section--tight">
@@ -134,7 +142,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
         legend: false, grid: { left: 8, right: 30, top: 8, bottom: 8 },
         tooltip: { trigger: 'item', formatter: (p) => esc(p.name) + ': <b>' + (f.scores[p.dataIndex] == null ? 'No evaluable' : f.scores[p.dataIndex]) + '</b>' },
         xAxis: { type: 'value', max: 5 }, yAxis: { type: 'category', data: C.criterios.slice().reverse() },
-        series: [{ type: 'bar', barWidth: 14, data: vals.slice().reverse().map(v => ({ value: v, itemStyle: { borderRadius: [0, 6, 6, 0], color: v >= 4.5 ? '#1fa37a' : v >= 3.5 ? '#2f6fd6' : v >= 2.5 ? '#f2a93b' : v === 0 ? '#9aa6b8' : '#e05a47' } })), label: { show: true, position: 'right', formatter: (p) => p.value || 'N/E', color: isDark() ? '#a9b7cc' : '#4a5970' } }]
+        series: [{ type: 'bar', barWidth: 14, data: vals.slice().reverse().map(v => ({ value: v, itemStyle: { borderRadius: [0, 6, 6, 0], color: v >= 4.5 ? '#1fa37a' : v >= 3.5 ? '#2f6fd6' : v >= 2.5 ? '#f2a93b' : v === 0 ? '#9aa6b8' : '#e05a47' } })), label: { show: true, position: 'right', formatter: (p) => p.value ? String(p.value).replace('.', ',') : 'N/E', color: isDark() ? '#a9b7cc' : '#4a5970' } }]
       });
     }
   };
