@@ -55,11 +55,11 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
 
   /* ---------- Carrusel de dashboards del hero (cambia cada 7 s) ---------- */
   const HERO_DASH = [
-    { id: 'dane-pib', t: 'PIB nacional a precios corrientes', src: 'DANE', type: 'area' },
-    { id: 'dian', t: 'Recaudo bruto por tipo de impuesto', src: 'DIAN', type: 'stack' },
-    { id: 'bm', t: 'Exportaciones: Colombia y pares', src: 'Banco Mundial', type: 'multi' },
-    { id: 'banrep-remesas', t: 'Remesas de trabajadores recibidas', src: 'Banco de la República', type: 'bar' },
-    { id: 'minhacienda', t: 'Deuda bruta del Gobierno General', src: 'Ministerio de Hacienda', type: 'area' }
+    { id: 'dane-pib', t: 'PIB nacional a precios corrientes', src: 'DANE', logo: 'dane', type: 'area' },
+    { id: 'dian', t: 'Recaudo bruto por tipo de impuesto', src: 'DIAN', logo: 'dian', type: 'stack' },
+    { id: 'bm', t: 'Exportaciones: Colombia y pares', src: 'Banco Mundial', logo: 'bm', type: 'multi' },
+    { id: 'banrep-remesas', t: 'Remesas de trabajadores recibidas', src: 'Banco de la República', logo: 'banrep', type: 'bar' },
+    { id: 'minhacienda', t: 'Deuda bruta del Gobierno General', src: 'Ministerio de Hacienda', logo: 'minhacienda', type: 'area' }
   ];
   const DASH_MS = 7000;
   const axisFmt = (x) => {
@@ -74,7 +74,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     if (!box || !window.echarts) return;
     const E = FCE.engine;
     let i = 0, chart = null, timer = null, paused = false, t0 = 0, left = DASH_MS;
-    const bar = $('#hdBar', box), dots = $$('#hdDots i', box);
+    const bar = $('#hdBar', box), dots = $$('#hdDots button', box);
     const alive = () => document.body.contains(box);
     const axis = { axisLine: { lineStyle: { color: 'rgba(255,255,255,.35)' } }, axisLabel: { color: 'rgba(255,255,255,.75)', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,.1)' } }, axisTick: { show: false } };
     const tip = { backgroundColor: 'rgba(10,24,48,.92)', borderColor: 'rgba(255,255,255,.2)', textStyle: { color: '#fff', fontSize: 12 } };
@@ -92,6 +92,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const last = total[total.length - 1], prev = total[total.length - 2];
       const yoy = prev ? (last - prev) / prev : null;
       const first = total.find(x => x != null);
+      $('#hdLogo', box).innerHTML = '<img src="assets/img/logos/' + s.logo + '.png" alt="Logo ' + esc(s.src) + '">';
       $('#hdSrc', box).textContent = s.src;
       $('#hdTitle', box).textContent = s.t;
       $('#hdLink', box).href = '#/banco/' + s.id + '/dashboard';
@@ -144,6 +145,16 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     // Pausa mientras el cursor está encima, para poder leer el tooltip.
     box.addEventListener('mouseenter', () => { if (paused) return; paused = true; clearTimeout(timer); left = Math.max(0, left - (Date.now() - t0)); const w = getComputedStyle(bar).width; bar.style.transition = 'none'; bar.style.width = w; });
     box.addEventListener('mouseleave', () => { if (!paused) return; paused = false; restartBar(left); timer = setTimeout(tick, left); });
+    // Cambio manual: flechas, puntos y teclado (← →). Reinicia el temporizador.
+    function go(k) {
+      i = (k + HERO_DASH.length) % HERO_DASH.length; show(i); clearTimeout(timer);
+      if (paused) { left = DASH_MS; bar.style.transition = 'none'; bar.style.width = '0%'; }
+      else { restartBar(DASH_MS); timer = setTimeout(tick, DASH_MS); }
+    }
+    $('#hdPrev', box).addEventListener('click', () => go(i - 1));
+    $('#hdNext', box).addEventListener('click', () => go(i + 1));
+    $$('#hdDots button', box).forEach((b, k) => b.addEventListener('click', () => go(k)));
+    box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } });
     show(0); restartBar(DASH_MS); timer = setTimeout(tick, DASH_MS);
   }
 
@@ -169,12 +180,12 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
           </div>
           <div class="glass hdash" id="heroDash" aria-live="polite">
             <div class="hdash__head">
-              <div><span class="hdash__src" id="hdSrc"></span><h3 class="hdash__title" id="hdTitle">Cargando dashboards…</h3></div>
+              <div class="hdash__who"><span class="hdash__logo" id="hdLogo"></span><div><span class="hdash__src" id="hdSrc"></span><h3 class="hdash__title" id="hdTitle">Cargando dashboards…</h3></div></div>
               <a class="hdash__link" id="hdLink" href="#/banco">Ver dashboard →</a>
             </div>
             <div class="hdash__kpis" id="hdKpis"></div>
             <div class="hdash__chart" id="hdChart"></div>
-            <div class="hdash__foot"><span class="hdash__dots" id="hdDots">${HERO_DASH.map(() => '<i></i>').join('')}</span><span class="hdash__bar"><i id="hdBar"></i></span></div>
+            <div class="hdash__foot"><button class="hdash__nav" id="hdPrev" type="button" aria-label="Gráfico anterior">‹</button><span class="hdash__dots" id="hdDots">${HERO_DASH.map((d, k) => '<button type="button" aria-label="Ver ' + esc(d.t) + '"><i></i></button>').join('')}</span><button class="hdash__nav" id="hdNext" type="button" aria-label="Gráfico siguiente">›</button><span class="hdash__bar"><i id="hdBar"></i></span></div>
           </div>
         </div>
       </section>
