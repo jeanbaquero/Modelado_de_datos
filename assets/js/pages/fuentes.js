@@ -39,7 +39,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     render(app, params) {
       if (params[0]) return this.detail(app, params[0]);
       const C = FCE.content;
-      const st = { filter: 'all', sel: ['dane', 'banrep', 'bm'], sort: null };
+      const st = { filter: 'all', sel: ['dane', 'banrep', 'bm'], sort: null, focus: null };
       app.innerHTML = `
       <div class="wrap page-head">
         <div class="eyebrow">Mapeo de fuentes</div>
@@ -71,14 +71,35 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       function paintSel() {
         $('#fSel').innerHTML = C.fuentes.map((f, i) => `<button class="chip${st.sel.includes(f.id) ? ' on' : ''}" data-id="${f.id}"><span class="sw" style="background:${srcColor(f.id)}"></span>${esc(f.nombre)}</button>`).join('');
       }
+      // Radar: al hacer clic en un nombre de la leyenda, esa fuente se resalta (sin ocultar ni mostrar series).
+      // Un segundo clic sobre el mismo nombre quita el resalte.
+      function radarSeries(sel) {
+        const ord = sel.slice().sort((a, b) => (a.nombre === st.focus) - (b.nombre === st.focus)); // la resaltada se dibuja encima
+        return [{ type: 'radar', data: ord.map(f => {
+          const col = srcColor(f.id), on = f.nombre === st.focus, dim = st.focus && !on;
+          return { name: f.nombre, value: f.scores.map(x => x == null ? 0 : x), symbolSize: on ? 8 : 5,
+            itemStyle: { color: col, opacity: dim ? .35 : 1, borderColor: on ? '#fff' : col, borderWidth: on ? 1.5 : 0 },
+            areaStyle: { color: col, opacity: on ? .4 : dim ? .05 : .15 },
+            lineStyle: { color: col, width: on ? 4.5 : 2.5, opacity: dim ? .35 : 1, shadowBlur: on ? 12 : 0, shadowColor: col } };
+        }) }];
+      }
+      const radarLegend = (sel) => ({ selectedMode: true, selected: Object.fromEntries(sel.map(f => [f.nombre, true])),
+        data: sel.map(f => ({ name: f.nombre, textStyle: f.nombre === st.focus ? { fontWeight: 'bold', fontSize: 12.5 } : {} })) });
       function paintRadar() {
         const sel = C.fuentes.filter(f => st.sel.includes(f.id));
-        makeChart($('#radar'), {
+        if (st.focus && !sel.some(f => f.nombre === st.focus)) st.focus = null;
+        const ch = makeChart($('#radar'), {
           tooltip: { trigger: 'item' },
+          legend: radarLegend(sel),
           radar: { radius: '62%', center: ['50%', '48%'], indicator: C.criterios.map(c => ({ name: c, max: 5, min: 0 })), splitNumber: 5,
             axisName: { color: isDark() ? '#a9b7cc' : '#4a5970', fontSize: 11 }, splitLine: { lineStyle: { color: isDark() ? '#22314b' : '#e1e7f0' } },
             splitArea: { areaStyle: { color: ['transparent'] } }, axisLine: { lineStyle: { color: isDark() ? '#22314b' : '#e1e7f0' } } },
-          series: [{ type: 'radar', symbolSize: 5, data: sel.map(f => { const col = srcColor(f.id); return { name: f.nombre, value: f.scores.map(x => x == null ? 0 : x), itemStyle: { color: col }, areaStyle: { color: col, opacity: .15 }, lineStyle: { color: col, width: 2.5 } }; }) }]
+          series: radarSeries(sel)
+        });
+        if (!ch) return;
+        ch.on('legendselectchanged', (e) => {
+          st.focus = st.focus === e.name ? null : e.name;
+          ch.setOption({ legend: radarLegend(sel), series: radarSeries(sel) });
         });
       }
       function paintBubble() {
