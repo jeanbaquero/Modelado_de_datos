@@ -384,9 +384,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   function descargas(body, ds, meta) {
     const files = (FCE_DATA.catalog.files || {})[meta.id] || [];
     body.innerHTML = `<p class="lead">Archivos originales del proyecto para esta librería. Se descargan directamente desde el repositorio.</p>
-      <div class="grid g-2">${files.map(f => `<a class="card card--hover row" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="${fileHref(f.path)}" download>
-        <div class="ico">${icon(f.path.endsWith('.docx') ? 'book' : f.path.endsWith('.pbix') ? 'chart' : 'table')}</div>
-        <div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(f.path.split('/').pop())}</b><div class="small muted">${esc(f.kind)} · ${esc(f.size)}</div></div></a>`).join('')}</div>`;
+      <div class="grid g-2">${files.map(f => FCE.preview.card(f)).join('')}</div>`;
   }
 
   FCE.pages.banco = {

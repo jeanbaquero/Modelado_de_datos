@@ -1,0 +1,1 @@
+window.FCE_PREV=window.FCE_PREV||{};window.FCE_PREV['p55034d12d752']={"tables":[{"y":-50,"w":234,"name":"dim_calendario","h":272,"x":334},{"y":23,"w":234,"name":"dim_pais","h":128,"x":612},{"y":10,"w":234,"name":"fact_exportaciones_pais","h":152,"x":50},{"y":431,"w":234,"name":"Medidas","h":200,"x":967}],"pages":[{"w":1920,"name":"Página 1","visuals":[],"h":1080}]};

@@ -1,0 +1,1 @@
+window.FCE_PREV=window.FCE_PREV||{};window.FCE_PREV['pac6e2f0042d8']={"tables":[{"y":0,"w":234,"name":"fact_desembolsos","h":272,"x":0},{"y":489,"w":234,"name":"Medidas","h":200,"x":916},{"y":36,"w":234,"name":"dim_calendario","h":200,"x":568},{"y":300,"w":234,"name":"dim_tipo_credito","h":200,"x":381}],"pages":[{"w":1920,"name":"Página 1","visuals":[],"h":1080}]};

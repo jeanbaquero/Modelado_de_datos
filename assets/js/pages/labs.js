@@ -90,7 +90,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
           <div><h3>Conclusiones del laboratorio</h3><ul class="ticks">${l.conclusiones.map(x => '<li><span>' + (x.t ? '<b>' + esc(x.t) + '.</b> ' : '') + esc(x.d) + '</span></li>').join('')}</ul></div>
         </div>
         <h3 style="margin-top:22px">Archivos del laboratorio</h3>
-        <div class="grid g-2">${files.map(f => `<a class="card card--hover row" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="${fileHref(f.path)}" download><div class="ico">${icon(f.path.endsWith('.pbix') ? 'chart' : 'book')}</div><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(f.path.split('/').pop())}</b><div class="small muted">${esc(f.kind)} · ${esc(f.size)}</div></div></a>`).join('')}</div>
+        <div class="grid g-2">${files.map(f => FCE.preview.card(f)).join('')}</div>
         <div class="row" style="margin-top:18px"><a class="btn btn--soft" href="#/banco/${l.lib}">${icon('chart')}Dashboard del dataset</a><a class="btn btn--outline" href="#/dax-lab/${l.lib}">${icon('code')}Medidas en el DAX Lab</a></div>`;
     }
   };

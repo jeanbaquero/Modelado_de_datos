@@ -25,9 +25,9 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
         <h1>Guía de modelado de datos y DAX en Power BI</h1>
         <p class="lead">Guía autocontenida para construir y validar un modelo estrella en Power BI Desktop, con medidas DAX cuyas cifras esperadas se calculan de forma independiente en Python. Pensada para un monitor nuevo, sin conocimientos avanzados previos.</p>
         <div class="row" style="margin-top:14px">
-          <a class="btn btn--soft" href="${fileHref('Guía de modelado de datos y DAX/Guía de modelado de datos y DAX.docx')}" download>${icon('download')}Guía completa (.docx)</a>
-          <a class="btn btn--outline" href="${fileHref('Guía de modelado de datos y DAX/generar_datos.py')}" download>${icon('code')}generar_datos.py</a>
-          <a class="btn btn--outline" href="${fileHref('Guía de modelado de datos y DAX/valores_control.txt')}" download>${icon('check')}valores_control.txt</a>
+          <span class="btn-pair"><a class="btn btn--soft" href="${fileHref('Guía de modelado de datos y DAX/Guía de modelado de datos y DAX.docx')}" download>${icon('download')}Guía completa (.docx)</a><button type="button" class="btn btn--soft btn-eye" data-preview="Guía de modelado de datos y DAX/Guía de modelado de datos y DAX.docx" title="Vista previa" aria-label="Vista previa de la guía">${FCE.preview.eye}</button></span>
+          <span class="btn-pair"><a class="btn btn--outline" href="${fileHref('Guía de modelado de datos y DAX/generar_datos.py')}" download>${icon('code')}generar_datos.py</a><button type="button" class="btn btn--outline btn-eye" data-preview="Guía de modelado de datos y DAX/generar_datos.py" title="Vista previa" aria-label="Vista previa de generar_datos.py">${FCE.preview.eye}</button></span>
+          <span class="btn-pair"><a class="btn btn--outline" href="${fileHref('Guía de modelado de datos y DAX/valores_control.txt')}" download>${icon('check')}valores_control.txt</a><button type="button" class="btn btn--outline btn-eye" data-preview="Guía de modelado de datos y DAX/valores_control.txt" title="Vista previa" aria-label="Vista previa de valores_control.txt">${FCE.preview.eye}</button></span>
           <a class="btn btn--outline" href="#/dax-lab/guia">${icon('flask')}Simular las medidas</a>
         </div>
       </div>
@@ -97,7 +97,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
 
       <div class="wrap section--tight">
         <h2>Archivos del modelo de prueba</h2>
-        <div class="grid g-3">${['dim_calendario.csv', 'dim_departamento.csv', 'dim_rubro.csv', 'fact_finanzas_publicas.csv', 'fact_mercado_laboral.csv', 'fact_ipc.csv'].map(f => `<a class="card card--hover row" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="${fileHref('Guía de modelado de datos y DAX/' + f)}" download><div class="ico">${icon('table')}</div><div><b>${f}</b><div class="small muted">CSV · modelo sintético</div></div></a>`).join('')}</div>
+        <div class="grid g-3">${['dim_calendario.csv', 'dim_departamento.csv', 'dim_rubro.csv', 'fact_finanzas_publicas.csv', 'fact_mercado_laboral.csv', 'fact_ipc.csv'].map(f => FCE.preview.card({ path: 'Guía de modelado de datos y DAX/' + f, kind: 'CSV · modelo sintético' })).join('')}</div>
       </div>`;
 
       // Estrella / copo
