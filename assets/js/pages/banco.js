@@ -125,7 +125,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       <div class="chart-card"><div class="chart-card__head"><h3 id="c3Title"></h3></div><div class="chart" id="c3"></div></div>
     </div>
     ${partialYears.length ? `<div class="callout callout--warn" style="margin-top:18px"><b>Años incompletos:</b> ${partialYears.join(', ')}. Las comparaciones anuales que los incluyan muestran caídas ficticias; los indicadores usan el último año completo.</div>` : ''}
-    <p class="small muted" style="margin-top:12px">Fuente: ${esc(meta.entity)}. Datos normalizados del archivo <code>${esc(ds.dataset.file)}</code>. Consulta y procesamiento según la ficha de la librería ${esc(meta.num)}.</p>`;
+`;
 
     const V = () => cfg.values[st.v];
     const fmtV = (x) => E.fmtNum(x, { pct: V().pct, int: V().int });
@@ -382,13 +382,11 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
 
   // ---------- Descargas ----------
   function descargas(body, ds, meta) {
-    const folder = ds.dataset.file.split('/').slice(0, -1).join('/');
     const files = (FCE_DATA.catalog.files || {})[meta.id] || [];
     body.innerHTML = `<p class="lead">Archivos originales del proyecto para esta librería. Se descargan directamente desde el repositorio.</p>
       <div class="grid g-2">${files.map(f => `<a class="card card--hover row" style="flex-wrap:nowrap;color:inherit;text-decoration:none" href="${fileHref(f.path)}" download>
         <div class="ico">${icon(f.path.endsWith('.docx') ? 'book' : f.path.endsWith('.pbix') ? 'chart' : 'table')}</div>
-        <div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(f.path.split('/').pop())}</b><div class="small muted">${esc(f.kind)} · ${esc(f.size)}</div></div></a>`).join('')}</div>
-      <p class="small muted" style="margin-top:14px">Carpeta: <code>${esc(folder)}</code></p>`;
+        <div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(f.path.split('/').pop())}</b><div class="small muted">${esc(f.kind)} · ${esc(f.size)}</div></div></a>`).join('')}</div>`;
   }
 
   FCE.pages.banco = {
