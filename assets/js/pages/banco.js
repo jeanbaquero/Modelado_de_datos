@@ -18,7 +18,8 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   // ---------------- Catálogo ----------------
   function renderList(app) {
     const cat = catalog();
-    const st = { scope: 'all', grain: 'all', q: '' };
+    const st = { scope: 'all', grain: 'all', q: '', src: 'all' };
+    const srcs = FCE.content.fuentes.map(f => [f, cat.filter(c => f.libs.includes(c.id)).length]).filter(x => x[1]);
     app.innerHTML = `
     <div class="wrap page-head">
       <div class="eyebrow">Banco de datasets · Librerías DAX FCE</div>
@@ -28,6 +29,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     <div class="wrap section--tight">
       <div class="toolbar">
         <div class="field" style="flex:1;min-width:200px"><span class="lbl">Buscar</span><input class="input" id="bq" type="search" placeholder="PIB, remesas, deuda, exportaciones…"></div>
+        <div class="field" style="min-width:200px"><span class="lbl">Fuente</span><select class="input" id="bSrc"><option value="all">Todas las fuentes</option>${srcs.map(([f, n]) => '<option value="' + f.id + '">' + esc(f.nombre) + ' (' + n + ')</option>').join('')}</select></div>
         <div class="field"><span class="lbl">Ámbito</span><div class="seg" id="bScope"><button class="on" data-v="all">Todos</button><button data-v="Nacional">Nacional</button><button data-v="Internacional">Internacional</button></div></div>
         <div class="field"><span class="lbl">Frecuencia</span><div class="seg" id="bGrain"><button class="on" data-v="all">Todas</button><button data-v="A">Anual</button><button data-v="Q">Trimestral</button><button data-v="M">Mensual</button></div></div>
       </div>
@@ -36,6 +38,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     function paint() {
       const q = st.q.toLowerCase();
       const list = cat.filter(c => (st.scope === 'all' || c.scope === st.scope) && (st.grain === 'all' || EN().CFG[c.id].grain === st.grain) &&
+        (st.src === 'all' || FCE.content.fuentes.find(f => f.id === st.src).libs.includes(c.id)) &&
         (!q || (c.short + ' ' + c.entity + ' ' + c.title).toLowerCase().includes(q)));
       $('#bCards').innerHTML = list.map(c => {
         const cfg = EN().CFG[c.id];
@@ -55,6 +58,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       }).catch(() => {}));
     }
     $('#bq').addEventListener('input', (e) => { st.q = e.target.value; paint(); });
+    $('#bSrc').addEventListener('change', (e) => { st.src = e.target.value; paint(); });
     const seg = (id, key) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.v; $$(id + ' button').forEach(x => x.classList.toggle('on', x === b)); paint(); });
     seg('#bScope', 'scope'); seg('#bGrain', 'grain');
     paint();
