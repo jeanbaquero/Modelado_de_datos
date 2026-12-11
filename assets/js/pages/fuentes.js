@@ -10,7 +10,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
     const hue = 10 + t * 140; const l = dark ? 30 + t * 6 : 92 - t * 22; const s = dark ? 45 : 70;
     return 'background:hsl(' + hue + ' ' + s + '% ' + l + '%);color:' + (dark ? '#e8eef8' : 'hsl(' + hue + ' 60% 22%)');
   }
-  const LOGOS = ['dane', 'banrep', 'datosgov', 'dnp', 'sfc', 'dian', 'bm', 'fmi', 'cepal', 'ocde'];
+  const LOGOS = ['dane', 'banrep', 'minhacienda', 'datosgov', 'dnp', 'sfc', 'dian', 'bm', 'fmi', 'cepal', 'ocde'];
   // Logo de la fuente en una placa blanca (los logos oficiales están pensados para fondo claro)
   function logo(f, cls) {
     return '<span class="src-logo' + (cls ? ' ' + cls : '') + '">' + (LOGOS.includes(f.id)
