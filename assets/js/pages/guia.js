@@ -21,7 +21,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const G = await EN().loadGuia();
       app.innerHTML = `
       <div class="wrap page-head">
-        <div class="eyebrow">Entregable 2 · Guía metodológica</div>
+        <div class="eyebrow">Guía metodológica</div>
         <h1>Guía de modelado de datos y DAX en Power BI</h1>
         <p class="lead">Guía autocontenida para construir y validar un modelo estrella en Power BI Desktop, con medidas DAX cuyas cifras esperadas se calculan de forma independiente en Python. Pensada para un monitor nuevo, sin conocimientos avanzados previos.</p>
         <div class="row" style="margin-top:14px">

@@ -41,7 +41,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
       const sel = labs.find(l => l.id === params[0]) || labs[0];
       app.innerHTML = `
       <div class="wrap page-head">
-        <div class="eyebrow">Corte 3 · Laboratorios prácticos</div>
+        <div class="eyebrow">Laboratorios prácticos</div>
         <h1>Laboratorios DAX con datos reales</h1>
         <p class="lead">Cada laboratorio toma una librería del banco, normaliza el archivo de origen, lo carga en Power BI Desktop, crea el modelo estrella y ejecuta las 10 medidas DAX. Los resultados se contrastan con implementaciones independientes en pandas y SQLite.</p>
       </div>
