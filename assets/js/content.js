@@ -73,7 +73,7 @@ FCE.content = {
       video: { src: 'Videos/Modelo_estrella.mp4', t: 'Construir el modelo estrella y sus relaciones', d: '1:28' } },
     { t: 'Medir', d: '10 medidas DAX reutilizables por dataset (total, promedio, variación, YTD, participación, ranking, TCAC…), cada una con ficha de 16 campos.', tools: ['DAX'], out: 'Librería DAX con resultados esperados',
       video: { src: 'Videos/Medidas_DAX_basicas.mp4', t: 'Medidas DAX básicas', d: '1:28' } },
-    { t: 'Validar y enseñar', d: 'Resultados recalculados de forma independiente (pandas y SQLite) y llevados a laboratorios, guía y microtaller.', tools: ['pandas', 'SQLite', 'Power BI'], out: 'Laboratorios y material de clase',
+    { t: 'Validar y enseñar', d: 'Resultados recalculados de forma independiente (pandas y SQLite) y llevados a laboratorios y guías.', tools: ['pandas', 'SQLite', 'Power BI'], out: 'Laboratorios y material de clase',
       video: { src: 'Videos/Validar_y_ensenar.mp4', t: 'Validar y enseñar', d: '1:23' } }
   ],
 
