@@ -15,7 +15,7 @@ FCE.content = {
       { t: 'Mapear y evaluar', d: 'Mapear y evaluar las fuentes de datos abiertos relacionadas con los temarios de la facultad.', link: '#/fuentes', cta: 'Ver mapeo de fuentes' },
       { t: 'Sustentar', d: 'Sustentar conceptualmente el proyecto mediante una investigación de referencia sobre modelado de datos y DAX.', link: '#/guia', cta: 'Abrir la guía' },
       { t: 'Construir', d: 'Construir una librería funcional con las medidas DAX y los datos utilizados.', link: '#/dax-lab', cta: 'Explorar el DAX Lab' },
-      { t: 'Socializar', d: 'Realizar las bases del microtaller donde se expliquen los resultados del proyecto.', link: '#/microtaller', cta: 'Ver microtaller' }
+      { t: 'Socializar', d: 'Realizar las bases del microtaller donde se expliquen los resultados del proyecto.', link: '#/microtaller', cta: 'Ver sugerencias' }
     ],
     publico: [
       { t: 'Profesores', d: 'Datasets curados y listos para clase, con fichas de uso y medidas probadas para ejemplos reproducibles.', icon: 'teach', img: 'assets/img/publico-profesores.jpg', alt: 'Salón de clase de la Facultad de Ciencias Económicas' },
