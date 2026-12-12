@@ -676,46 +676,47 @@ def render_scene(fn, t):
     return img
 
 
-def frame_at(T):
+def frame_at(T, scenes=None):
+    scenes = scenes or SCENES
     start = 0.0
-    for idx, (fn, dur) in enumerate(SCENES):
-        if T < start + dur or idx == len(SCENES) - 1:
+    for idx, (fn, dur) in enumerate(scenes):
+        if T < start + dur or idx == len(scenes) - 1:
             t = T - start
             img = render_scene(fn, t)
-            if idx + 1 < len(SCENES) and t > dur - XF:
-                nxt = render_scene(SCENES[idx + 1][0], t - dur)
+            if idx + 1 < len(scenes) and t > dur - XF:
+                nxt = render_scene(scenes[idx + 1][0], t - dur)
                 img = Image.blend(img, nxt, ease((t - (dur - XF)) / XF))
-            if idx == len(SCENES) - 1 and t > dur - 0.6:
+            if idx == len(scenes) - 1 and t > dur - 0.6:
                 img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), ease((t - (dur - 0.6)) / 0.6))
             return img
         start += dur
 
 
-def main():
-    total = sum(d for _, d in SCENES)
+def render_video(scenes, out):
+    """Renderiza la lista de escenas a MP4; con --preview guarda un PNG por escena."""
+    total = sum(d for _, d in scenes)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     if "--preview" in sys.argv:
-        os.makedirs(OUT_DIR, exist_ok=True)
         start = 0.0
-        for i, (fn, dur) in enumerate(SCENES):
-            frame_at(start + dur - 0.8).save(os.path.join(OUT_DIR, f"_preview_{i}.png"))
+        for i, (fn, dur) in enumerate(scenes):
+            frame_at(start + dur - 0.8, scenes).save(os.path.join(os.path.dirname(out), f"_preview_{i}.png"))
             start += dur
         print("previews listos")
         return
-    os.makedirs(OUT_DIR, exist_ok=True)
     n = int(total * FPS)
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-           "-movflags", "+faststart", OUT]
+           "-movflags", "+faststart", out]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
-        proc.stdin.write(frame_at(i / FPS).tobytes())
+        proc.stdin.write(frame_at(i / FPS, scenes).tobytes())
         if i % 300 == 0:
             print(f"{i}/{n} cuadros", flush=True)
     proc.stdin.close()
     proc.wait()
-    print("listo:", OUT, f"({total:.1f} s)")
+    print("listo:", out, f"({total:.1f} s)")
 
 
 if __name__ == "__main__":
-    main()
+    render_video(SCENES, OUT)
