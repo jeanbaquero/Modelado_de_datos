@@ -236,7 +236,7 @@ FCE.content = {
       { t: 'Cierre y comunidad', d: 'Cómo sugerir nuevas fuentes y reutilizar el banco en los cursos de la FCE.', min: 5 }
     ],
     dificultades: ['Encontrar datos en fuentes seguras y que tengan relación entre sí.', 'Mostrar al público la idea para su implementación en espacios académicos.', 'Lograr que la comunidad pueda sugerir fuentes y todo lo relacionado.'],
-    recomendaciones: ['Priorizar fuentes con API documentada (datos.gov.co, Banco Mundial, SDMX) para ejercicios reproducibles.', 'Comparar siempre años completos: las variaciones con años parciales muestran caídas ficticias.', 'Documentar la fecha de consulta: las cifras oficiales se revisan y cada resultado es una fotografía.', 'Abrir un canal de sugerencias para que docentes y estudiantes propongan datasets.'],
+    recomendaciones: ['Priorizar fuentes con API documentada (datos.gov.co, Banco Mundial, SDMX) para ejercicios reproducibles.', 'Comparar siempre años completos: las variaciones con años parciales muestran caídas ficticias.', 'Documentar la fecha de consulta: las cifras oficiales se revisan y cada resultado es una fotografía.', 'Establecer un canal de sugerencias para que docentes y estudiantes propongan datasets.'],
     conclusion: 'El proyecto ya tiene una base metodológica verificable: fuentes mapeadas, una guía de modelado y DAX, y librerías de medidas probadas con datos reales de bancos abiertos. Falta ejecutar el caso de estudio, ampliar el banco con nuevas fuentes y consolidar una propuesta de valor visual para el microtaller.'
   }
 };
