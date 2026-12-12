@@ -65,7 +65,7 @@
   // ---------- Buscador ----------
   function buildIndex() {
     const idx = [];
-    const pages = [['Inicio', '#/inicio', 'Proyecto, objetivos y metodología'], ['Mapeo de fuentes', '#/fuentes', '11 fuentes evaluadas en calidad y vigencia'], ['Banco de datos', '#/banco', '13 datasets reales normalizados'], ['DAX Lab', '#/dax-lab', 'Medidas DAX con simulador'], ['Guía de modelado y DAX', '#/guia', 'Fundamentos, contexto, inteligencia de tiempo'], ['Laboratorios', '#/laboratorios', '3 laboratorios con datos reales'], ['Microtaller', '#/microtaller', 'Agenda y sugerencias de la comunidad']];
+    const pages = [['Inicio', '#/inicio', 'Proyecto, objetivos y metodología'], ['Mapeo de fuentes', '#/fuentes', '11 fuentes evaluadas en calidad y vigencia'], ['Banco de datos', '#/banco', '13 datasets reales normalizados'], ['DAX Lab', '#/dax-lab', 'Medidas DAX con simulador'], ['Guía de modelado y DAX', '#/guia', 'Fundamentos, contexto, inteligencia de tiempo'], ['Laboratorios', '#/laboratorios', '3 laboratorios con datos reales'], ['Sugerencias', '#/microtaller', 'Sugiere un dataset o fuente de datos abiertos']];
     pages.forEach(p => idx.push({ t: p[0], s: p[2], h: p[1], k: 'Sección' }));
     FCE.content.fuentes.forEach(f => idx.push({ t: f.nombre, s: f.largo, h: '#/fuentes/' + f.id, k: 'Fuente' }));
     const cat = (window.FCE_DATA && FCE_DATA.catalog && FCE_DATA.catalog.catalog) || [];

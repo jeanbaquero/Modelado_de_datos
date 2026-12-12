@@ -72,7 +72,7 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
 
   // ======================= Microtaller =======================
   FCE.pages.microtaller = {
-    title: 'Microtaller',
+    title: 'Sugerencias',
     render(app) {
       const T = FCE.content.taller;
       app.innerHTML = `
