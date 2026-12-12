@@ -3,23 +3,6 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
   'use strict';
   const { esc, $, $$, icon, makeChart, countUp, animateBars } = FCE.ui;
 
-  // Carga única de la API IFrame de YouTube.
-  let ytPromise = null;
-  function ytApi() {
-    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-    if (ytPromise) return ytPromise;
-    ytPromise = new Promise((resolve, reject) => {
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
-      const s = document.createElement('script');
-      s.src = 'https://www.youtube.com/iframe_api';
-      s.onerror = () => { ytPromise = null; reject(new Error('YouTube API')); };
-      document.head.appendChild(s);
-      setTimeout(() => reject(new Error('timeout')), 15000);
-    });
-    return ytPromise;
-  }
-
   function heroCanvas(cv) {
     const ctx = cv.getContext('2d'); let w, h, pts, raf;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -234,87 +217,31 @@ window.FCE = window.FCE || {}; FCE.pages = FCE.pages || {};
 
       // Pipeline
       const pipeD = $('#pipeDetail');
-      const showPipe = (i, userClick) => {
+      const showPipe = (i) => {
         const s = C.pipeline[i];
         $$('#pipe .step').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-        const vids = s.videos || [];
+        const v = s.video;
         pipeD.innerHTML = `<div class="pipe-detail">
           <div>
             <div class="row between"><h3 style="margin:0">${i + 1}. ${esc(s.t)}</h3><span class="badge badge--accent">Produce: ${esc(s.out)}</span></div>
             <p style="margin:10px 0">${esc(s.d)}</p><div class="chips">${s.tools.map(t => '<span class="fn">' + esc(t) + '</span>').join('')}</div>
           </div>
-          ${vids.length ? `<div class="video"><div class="video__frame"><div id="pipePlayer"></div></div>
-            <div class="video__meta"><span class="small" id="pipeClip"></span><span class="video__dots">${vids.map(() => '<i></i>').join('')}</span></div></div>` : ''}
+          ${v ? `<div class="video"><div class="video__frame"><video src="${esc(v.src)}" muted autoplay loop playsinline controls preload="metadata"></video></div>
+            <div class="video__meta"><span class="small"><b>${esc(v.t)}</b> · Video del proyecto · ${esc(v.d)}</span><a class="small" href="${esc(v.src)}" target="_blank" rel="noopener">Abrir video ↗</a></div></div>` : ''}
         </div>`;
         pipeD.classList.remove('detail'); void pipeD.offsetWidth; pipeD.classList.add('detail');
-        if (vids.length) playClips(vids, !!userClick);
+        const vid = $('video', pipeD);
+        if (vid) { const p = vid.play(); if (p && p.catch) p.catch(() => { }); }
       };
 
-      // Reproduce un fragmento de cada video del paso, uno tras otro y en bucle.
-      let player = null, watchdog = null, seq = 0;
-      const stopClips = () => { clearTimeout(watchdog); seq++; if (player) { try { player.destroy(); } catch (e) { } player = null; } };
-      const playClips = (vids, withSound) => {
-        stopClips();
-        const my = seq; let k = 0;
-        const label = () => {
-          const v = vids[k];
-          const cap = $('#pipeClip');
-          if (cap) cap.innerHTML = `<b>${esc(v.t)}</b> · ${esc(v.c)} · <a href="https://www.youtube.com/watch?v=${v.id}&t=${v.s}s" target="_blank" rel="noopener">YouTube ↗</a>`;
-          $$('.video__dots i', pipeD).forEach((d, j) => d.classList.toggle('on', j === k));
-        };
-        // Temporizador de respaldo: avanza aunque YouTube no avise el final del fragmento.
-        const arm = (extra) => { clearTimeout(watchdog); watchdog = setTimeout(next, (vids[k].e - vids[k].s + (extra || 4)) * 1000); };
-        let ready = false, loadedAt = Date.now();
-        const create = (YT) => {
-          const v = vids[k];
-          const holder = $('#pipePlayer'); if (!holder) return;
-          ready = false;
-          player = new YT.Player(holder, {
-            host: 'https://www.youtube-nocookie.com', videoId: v.id,
-            playerVars: { start: v.s, end: v.e, autoplay: 1, mute: withSound ? 0 : 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, fs: 0 },
-            events: {
-              onReady: (e) => {
-                ready = true; e.target.playVideo(); arm();
-                // Si el navegador bloquea el audio, se continúa en silencio.
-                setTimeout(() => { if (my === seq && player && ready && player.getPlayerState() !== 1) { player.mute(); player.playVideo(); } }, 2500);
-              },
-              onStateChange: (e) => {
-                // Al cambiar de video YouTube emite un «fin» del anterior: se ignora.
-                if (e.data !== 0 || Date.now() - loadedAt < 2000) return;
-                const cur = e.target.getVideoData && e.target.getVideoData().video_id;
-                if (cur && cur !== vids[k].id) return;
-                next();
-              },
-              onError: () => next()
-            }
-          });
-          arm(12);
-        };
-        function next() {
-          if (my !== seq) return;
-          if (!document.body.contains(pipeD)) { stopClips(); return; }
-          k = (k + 1) % vids.length; label();
-          loadedAt = Date.now();
-          if (player && ready) { player.loadVideoById({ videoId: vids[k].id, startSeconds: vids[k].s, endSeconds: vids[k].e }); arm(); }
-          else {
-            if (player) { try { player.destroy(); } catch (e) { } player = null; }
-            const fr = $('.video__frame', pipeD); if (fr) fr.innerHTML = '<div id="pipePlayer"></div>';
-            ytApi().then(create);
-          }
-        }
-        label();
-        ytApi().then((YT) => { if (my === seq) create(YT); }).catch(() => {
-          const box = $('#pipePlayer'); if (box) box.outerHTML = '<p class="video__err small">No se pudo cargar el reproductor de YouTube.</p>';
-        });
-      };
-      // Pausa los fragmentos cuando la sección no está a la vista.
+      // Pausa el video cuando la sección no está a la vista.
       if ('IntersectionObserver' in window) {
         new IntersectionObserver((ents) => ents.forEach((en) => {
-          if (!player || !player.getPlayerState) return;
-          if (en.isIntersecting) player.playVideo(); else player.pauseVideo();
+          const vid = $('video', pipeD); if (!vid) return;
+          if (en.isIntersecting) { const p = vid.play(); if (p && p.catch) p.catch(() => { }); } else vid.pause();
         }), { threshold: 0.25 }).observe(pipeD);
       }
-      $('#pipe').addEventListener('click', (e) => { const b = e.target.closest('.step'); if (b) showPipe(+b.dataset.i, true); });
+      $('#pipe').addEventListener('click', (e) => { const b = e.target.closest('.step'); if (b) showPipe(+b.dataset.i); });
       showPipe(0);
     }
   };

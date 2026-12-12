@@ -66,20 +66,15 @@ FCE.content = {
 
   pipeline: [
     { t: 'Consultar', d: 'Ubicar la fuente oficial, verificar licencia, fecha de consulta y canal (API SODA, SDMX, REST o descarga).', tools: ['datos.gov.co API', 'SDMX', 'Excel'], out: 'Ficha verificada de la fuente',
-      videos: [{ id: '3_gDE1TEzp4', s: 15, e: 45, t: '¿Qué son los datos abiertos?', c: 'Datos Abiertos Colombia', d: '3:33' },
-        { id: 'fpypbnwkDVs', s: 20, e: 50, t: 'Descargar un archivo de datos.gov.co', c: 'Elkin Sánchez Cuadro', d: '2:47' }] },
+      video: { src: 'Videos/Consulta_fuente_oficial.mp4', t: 'Consulta a una fuente oficial', d: '1:19' } },
     { t: 'Limpiar', d: 'Renombrar a snake_case, despivotar tablas anchas, llevar fechas al último día del período y tipar columnas.', tools: ['Power Query', 'Python (pandas)'], out: 'Archivo _1_crudo y _2_normalizado',
-      videos: [{ id: 'C47X8Vr74lo', s: 40, e: 70, t: 'Preparando datos en Power Query', c: 'El Tío Tech', d: '7:50' },
-        { id: 'dlgvNOPumCA', s: 60, e: 90, t: 'Anular dinamización de columnas (Unpivot)', c: 'EXCELeINFO', d: '9:42' }] },
+      video: { src: 'Videos/Limpieza_dataset.mp4', t: 'Limpieza de un dataset', d: '1:20' } },
     { t: 'Modelar', d: 'Esquema estrella: una tabla de hechos con grano declarado, dimensiones planas y calendario continuo marcado como tabla de fechas.', tools: ['Power BI Desktop'], out: 'Modelo estrella + diccionario',
-      videos: [{ id: 'RLIORzfMlOU', s: 60, e: 90, t: 'Estructura tus datos: modelo en estrella', c: 'datdata', d: '21:26' },
-        { id: 'FcNCxP5tUao', s: 15, e: 45, t: '¿Qué es el esquema estrella en Power BI?', c: 'Sara Rodriguez', d: '3:35' }] },
+      video: { src: 'Videos/Modelo_estrella.mp4', t: 'Construir el modelo estrella y sus relaciones', d: '1:28' } },
     { t: 'Medir', d: '10 medidas DAX reutilizables por dataset (total, promedio, variación, YTD, participación, ranking, TCAC…), cada una con ficha de 16 campos.', tools: ['DAX'], out: 'Librería DAX con resultados esperados',
-      videos: [{ id: 'rKNZORA8IPU', s: 40, e: 70, t: 'Qué son y cómo crear medidas DAX', c: 'EXCELeINFO', d: '8:00' },
-        { id: 'kYF-Fhv6LRk', s: 40, e: 70, t: 'Cómo utilizar la función CALCULATE', c: 'Sandielly Ortega', d: '7:51' }] },
+      video: { src: 'Videos/Medidas_DAX_basicas.mp4', t: 'Medidas DAX básicas', d: '1:28' } },
     { t: 'Validar y enseñar', d: 'Resultados recalculados de forma independiente (pandas y SQLite) y llevados a laboratorios, guía y microtaller.', tools: ['pandas', 'SQLite', 'Power BI'], out: 'Laboratorios y material de clase',
-      videos: [{ id: 'SvGquY0-uxs', s: 40, e: 70, t: 'Evaluar medidas DAX desde la vista de consultas', c: 'datdata', d: '9:36' },
-        { id: 'bGnD1Ki7j-g', s: 120, e: 150, t: 'Limpieza de datos con Python y pandas', c: 'Codificando Bits', d: '33:48' }] }
+      video: { src: 'Videos/Validar_y_ensenar.mp4', t: 'Validar y enseñar', d: '1:23' } }
   ],
 
   /* ------------ Mapeo de fuentes (Entregable 1) ------------ */
